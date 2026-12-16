@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumalia - Fonde ta nation, conquiers le monde</title>
+    <style>
+        /* Reset & Base */
+        :root {
+            --bg-dark: #05070e;
+            --accent: #6c5ce7;
+            --accent-light: #a29bfe;
+            --accent-hover: #5a4bcf;
+            --text-white: #ffffff;
+            --text-muted: #9ca3af;
+            --glass-bg: rgba(30, 34, 48, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Fond d'écran sombre avec dégradé (100% CSS, pas de lien mort) */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 30%, rgba(108, 92, 231, 0.15), transparent 60%),
+                linear-gradient(180deg, #060913 0%, #0a0f1f 50%, #04060b 100%);
+            z-index: -2;
+        }
+
+        /* Effet de tour/architecture en arrière-plan (SVG intégré) */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' opacity='0.08'%3E%3Cpath fill='%236c5ce7' d='M450 100h100v800H450zM350 200h50v600h-50zM600 250h50v500h-50zM250 300h40v400h-40zM710 300h40v400h-40z'/%3E%3C/svg%3E");
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar-wrapper {
+            position: fixed;
+            top: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            padding: 0 20px;
+            z-index: 100;
+        }
+
+        .navbar {
+            width: 100%;
+            max-width: 1150px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+
+        .logo svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--accent-light);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 22px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: color 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text-white);
+        }
+
+        .nav-links a.shop {
+            color: var(--accent-light);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-guildeon {
+            background: var(--accent);
+            color: white;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s, transform 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-guildeon:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .icon-btn {
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+        }
+
+        .icon-btn:hover {
+            color: white;
+        }
+
+        .icon-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .profile-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.05);
+            padding: 4px 10px 4px 4px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00cec9, #6c5ce7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .profile-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .profile-status {
+            font-size: 0.65rem;
+            color: #f1c40f;
+        }
+
+        /* Badge communauté flottant en haut à droite */
+        .community-float {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            color: #1a1a2e;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 101;
+        }
+
+        .community-float .badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #2ecc71;
+            color: white;
+            font-size: 0.65rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 130px 20px 80px;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 5.5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 18px;
+            letter-spacing: -1.5px;
+            max-width: 900px;
+        }
+
+        .hero h1 span {
+            color: var(--accent-light);
+        }
+
+        .hero p {
+            font-size: clamp(0.95rem, 2vw, 1.15rem);
+            color: #d0d4e4;
+            max-width: 580px;
+            line-height: 1.6;
+            margin-bottom: 35px;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            padding: 13px 26px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.35);
+            transition: transform 0.2s, background 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary svg {
+            width: 16px;
+            height: 16px;
+            fill: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.04);
+            color: white;
+            padding: 13px 26px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Infos plateformes */
+        .platform-info {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .platforms {
+            display: flex;
+            gap: 24px;
+            color: #d0d4e4;
+            font-size: 0.88rem;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .platforms div {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .platforms svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .online-badge {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        .dot-green {
+            width: 8px;
+            height: 8px;
+            background-color: #2ecc71;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #2ecc71;
+        }
+
+        .online-badge strong {
+            color: white;
+            font-weight: 700;
+        }
+
+        /* Indicateur de scroll */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-muted);
+            opacity: 0.7;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator svg {
+            width: 22px;
+            height: 34px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translate(-50%, 0); }
+            50% { transform: translate(-50%, 6px); }
+        }
+
+        /* --- WIDGET CHAT (Bas gauche) --- */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            color: #1a1a2e;
+            border-radius: 16px;
+            padding: 14px 16px;
+            width: 300px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            z-index: 100;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+        }
+
+        .chat-header strong {
+            font-size: 0.85rem;
+        }
+
+        .chat-avatars {
+            display: flex;
+            gap: 4px;
+        }
+
+        .chat-avatars span {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid white;
+        }
+
+        .chat-subtitle {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-btn-main {
+            flex: 1;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .chat-btn-main:hover {
+            background: #1d4ed8;
+        }
+
+        .chat-btn-search {
+            background: #f3f4f6;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .chat-btn-search:hover {
+            background: #e5e7eb;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 900px) {
+            .nav-links { display: none; }
+            .profile-box { display: none; }
+            .chat-widget { width: calc(100% - 40px); max-width: 300px; }
+        }
+
+        @media (max-width: 500px) {
+            .navbar { padding: 8px 12px; }
+            .logo span { display: none; }
+            .community-float { display: none; }
+            .cta-group { width: 100%; max-width: 280px; flex-direction: column; }
+            .btn-primary, .btn-secondary { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Badge communauté en haut à droite -->
+    <div class="community-float" title="Communauté">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="badge">2</span>
+    </div>
+
+    <!-- NAVBAR -->
+    <div class="navbar-wrapper">
+        <nav class="navbar">
+            <div class="logo">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5L2 14.5 12 19.5 22 14.5 12 9.5z"/></svg>
+                Lumalia
+            </div>
+
+            <ul class="nav-links">
+                <li><a href="#" class="active">Serveurs</a></li>
+                <li><a href="#">Articles</a></li>
+                <li><a href="#">Wiki</a></li>
+                <li><a href="#">Voter</a></li>
+                <li><a href="#">Communauté</a></li>
+                <li><a href="#" class="shop">Boutique</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button class="icon-btn" title="Notifications">
+                    <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </button>
+
+                <a href="#" class="btn-guildeon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    Guildeon
+                </a>
+
+                <button class="icon-btn" title="Boutique">
+                    <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                </button>
+
+                <div class="profile-box">
+                    <div class="avatar">L</div>
+                    <div class="profile-info">
+                        <span class="profile-name">LumaliaUser</span>
+                        <span class="profile-status">★ 0</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- HERO -->
+    <main class="hero">
+        <h1>Fonde ta nation, <span>conquiers Lumalia</span></h1>
+        <p>Une reconstitution immersive où chaque territoire est dirigé par des joueurs. Diplomatie, industrie, guerre, exploration : à toi de jouer.</p>
+
+        <div class="cta-group">
+            <a href="#" class="btn-primary">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Jouer maintenant
+            </a>
+            <a href="#" class="btn-secondary">Découvrir le jeu</a>
+        </div>
+
+        <div class="platform-info">Accessible sur ordinateur, console et mobile</div>
+        <div class="platforms">
+            <div>
+                <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                PC
+            </div>
+            <div>
+                <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+                Console
+            </div>
+            <div>
+                <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                Mobile
+            </div>
+        </div>
+
+        <div class="online-badge">
+            <span class="dot-green"></span>
+            <strong>362</strong> joueurs en ligne
+        </div>
+
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 24 36"><rect x="6" y="2" width="12" height="22" rx="6"/><path d="M12 8v4"/></svg>
+        </div>
+    </main>
+
+    <!-- WIDGET CHAT -->
+    <div class="chat-widget">
+        <div class="chat-header">
+            <strong>Des questions ? Discutons !</strong>
+            <div class="chat-avatars">
+                <span style="background:#e74c3c;"></span>
+                <span style="background:#3498db;"></span>
+                <span style="background:#9b59b6;"></span>
+            </div>
+        </div>
+        <div class="chat-subtitle">Le support est absent</div>
+        <div class="chat-actions">
+            <button class="chat-btn-main">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+                Discuter avec Na...
+            </button>
+            <button class="chat-btn-search">Chercher</button>
+        </div>
+    </div>
+
+</body>
+</html>
