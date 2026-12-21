@@ -3,59 +3,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lumalia - Fonde ton monde, conquiers la galaxie</title>
+    <title>Lumalia - Des serveurs, plusieurs histoires</title>
     <style>
-        :root {
-            --bg-main: #0b0e14;
-            --bg-card: #111622;
-            --border-card: #1f2937;
-            --text-white: #ffffff;
-            --text-muted: #9ca3af;
-            --blue-light: #bae6fd;
-            --blue-accent: #38bdf8;
-            --blue-main: #2563eb;
-            --blue-dark: #0284c7;
-        }
-
+        /* ===== RESET & BASE ===== */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
         }
 
         body {
-            background-color: var(--bg-main);
-            color: var(--text-white);
+            background-color: #000;
+            color: #fff;
             min-height: 100vh;
-            overflow-x: hidden;
-            background-image: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.12), transparent 60%);
+            overflow: hidden;
+            position: relative;
         }
 
-        /* --- NAVBAR style carte Lumalia --- */
+        /* ===== IMAGE DE FOND ===== */
+        .bg-image {
+            position: fixed;
+            inset: 0;
+            background-image: url('assets/img/GalactiqueUpdateMJ.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -2;
+        }
+
+        /* ===== COINS BISEAUTÉS BLEU CLAIR ===== */
+        .corner {
+            position: fixed;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .corner-tl {
+            top: 0; left: 0;
+            border-width: 70px 70px 0 0;
+            border-color: #bae6fd transparent transparent transparent;
+        }
+        .corner-tr {
+            top: 0; right: 0;
+            border-width: 0 70px 70px 0;
+            border-color: transparent #bae6fd transparent transparent;
+        }
+        .corner-bl {
+            bottom: 0; left: 0;
+            border-width: 0 0 70px 70px;
+            border-color: transparent transparent #bae6fd transparent;
+        }
+        .corner-br {
+            bottom: 0; right: 0;
+            border-width: 70px 0 0 70px;
+            border-color: transparent transparent transparent #bae6fd;
+        }
+
+        /* ===== NAVBAR ===== */
         .navbar-wrapper {
             position: fixed;
-            top: 20px;
+            top: 0;
             left: 0;
             right: 0;
+            padding: 18px 24px 0;
             display: flex;
             justify-content: center;
-            padding: 0 20px;
             z-index: 100;
         }
 
         .navbar {
             width: 100%;
-            max-width: 1100px;
-            background: rgba(17, 22, 34, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-card);
-            border-radius: 12px;
-            padding: 12px 22px;
+            max-width: 1300px;
+            background: #bae6fd;
+            border-radius: 999px;
+            padding: 8px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 28px;
         }
 
         .logo {
@@ -63,25 +97,17 @@
             align-items: center;
             gap: 10px;
             font-weight: 800;
-            font-size: 1.15rem;
+            font-size: 1.35rem;
+            color: #000;
             letter-spacing: -0.5px;
         }
 
         .logo-icon {
-            width: 30px;
-            height: 30px;
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 8px;
+            width: 34px;
+            height: 34px;
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .logo-icon svg {
-            width: 18px;
-            height: 18px;
-            fill: var(--blue-accent);
         }
 
         .nav-links {
@@ -91,66 +117,69 @@
         }
 
         .nav-links a {
-            color: var(--text-muted);
+            color: #0f172a;
             text-decoration: none;
-            font-size: 0.88rem;
-            font-weight: 500;
-            transition: color 0.2s;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
         }
 
-        .nav-links a:hover,
-        .nav-links a.active {
-            color: var(--text-white);
+        .nav-links a:hover {
+            opacity: 0.65;
         }
 
-        .nav-links a.shop {
-            color: var(--blue-accent);
-        }
-
-        .nav-actions {
+        .navbar-right {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 16px;
         }
 
-        .btn-nav {
-            background: linear-gradient(90deg, #0284c7 0%, #2563eb 100%);
-            color: white;
-            padding: 7px 16px;
-            border-radius: 8px;
-            font-size: 0.82rem;
+        .lang-switch {
             font-weight: 700;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-            transition: transform 0.2s;
-        }
-
-        .btn-nav:hover {
-            transform: translateY(-1px);
+            color: #0f172a;
+            font-size: 0.95rem;
         }
 
         .icon-btn {
-            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            background: none;
-            border: none;
+            color: #0f172a;
         }
 
         .icon-btn svg {
-            width: 18px;
-            height: 18px;
+            width: 22px;
+            height: 22px;
             stroke: currentColor;
             fill: none;
             stroke-width: 2;
         }
 
-        /* --- HERO style NationsGlory + ambiance Lumalia --- */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 0.98rem;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid #38bdf8;
+        }
+
+        /* ===== HERO ===== */
         .hero {
             min-height: 100vh;
             display: flex;
@@ -158,268 +187,164 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 130px 20px 80px;
+            padding: 100px 20px 60px;
             position: relative;
-        }
-
-        /* Encart pixel / coins bleus au centre comme l'image Lumalia */
-        .hero-banner {
-            position: relative;
-            width: 100%;
-            max-width: 680px;
-            height: 220px;
-            background-color: #03050a;
-            border: 1px solid var(--border-card);
-            border-radius: 12px;
-            margin-bottom: 30px;
-            overflow: hidden;
-            background-image: 
-                radial-gradient(1.5px 1.5px at 40px 40px, #fff, transparent),
-                radial-gradient(1px 1px at 150px 90px, #fff, transparent),
-                radial-gradient(1.5px 1.5px at 280px 50px, #fff, transparent),
-                radial-gradient(1px 1px at 420px 130px, #fff, transparent),
-                radial-gradient(1px 1px at 560px 60px, #fff, transparent);
-        }
-
-        .corner {
-            position: absolute;
-            width: 0;
-            height: 0;
-            border-style: solid;
-        }
-        .corner-tl { top: 0; left: 0; border-width: 26px 26px 0 0; border-color: var(--blue-light) transparent transparent transparent; }
-        .corner-tr { top: 0; right: 0; border-width: 0 26px 26px 0; border-color: transparent var(--blue-light) transparent transparent; }
-        .corner-bl { bottom: 0; left: 0; border-width: 0 0 26px 26px; border-color: transparent transparent var(--blue-light) transparent; }
-        .corner-br { bottom: 0; right: 0; border-width: 26px 0 0 26px; border-color: transparent transparent transparent var(--blue-light); }
-
-        .update-badge {
-            position: absolute;
-            bottom: 12px;
-            left: 14px;
-            background: linear-gradient(90deg, #7dd3fc, #bae6fd);
-            color: #0369a1;
-            font-weight: 800;
-            font-size: 0.85rem;
-            padding: 4px 12px;
-            border-radius: 5px;
+            z-index: 10;
         }
 
         .hero h1 {
-            font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+            font-size: clamp(2.2rem, 4.8vw, 3.8rem);
             font-weight: 800;
-            line-height: 1.15;
-            margin-bottom: 16px;
-            letter-spacing: -1.5px;
-            max-width: 900px;
-        }
-
-        .hero h1 span {
-            color: var(--blue-accent);
-        }
-
-        .hero p {
-            font-size: clamp(0.95rem, 2vw, 1.1rem);
-            color: var(--text-muted);
-            max-width: 580px;
-            line-height: 1.6;
-            margin-bottom: 32px;
+            line-height: 1.18;
+            margin-bottom: 38px;
+            color: #ffffff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+            max-width: 800px;
         }
 
         .cta-group {
             display: flex;
-            gap: 14px;
-            margin-bottom: 38px;
+            gap: 16px;
             flex-wrap: wrap;
             justify-content: center;
         }
 
         .btn-primary {
-            background: linear-gradient(90deg, #0284c7 0%, #2563eb 100%);
-            color: white;
-            padding: 14px 28px;
-            border-radius: 10px;
+            background: #38bdf8;
+            color: #000;
+            padding: 16px 34px;
+            border-radius: 999px;
             font-weight: 700;
-            font-size: 0.98rem;
+            font-size: 1rem;
             text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
-            transition: transform 0.2s;
+            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+            transition: transform 0.2s, background 0.2s;
         }
 
         .btn-primary:hover {
+            background: #7dd3fc;
             transform: translateY(-2px);
         }
 
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.04);
-            color: white;
-            padding: 14px 28px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 0.98rem;
+            background: #d1d5db;
+            color: #111827;
+            padding: 16px 34px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 1rem;
             text-decoration: none;
-            border: 1px solid var(--border-card);
-            transition: background 0.2s;
+            transition: transform 0.2s, background 0.2s;
         }
 
         .btn-secondary:hover {
-            background: rgba(56, 189, 248, 0.08);
+            background: #e5e7eb;
+            transform: translateY(-2px);
         }
 
-        .platform-info {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-        }
-
-        .platforms {
-            display: flex;
-            gap: 24px;
-            color: #cbd5e1;
-            font-size: 0.88rem;
-            margin-bottom: 28px;
-        }
-
-        .platforms div {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .online-badge {
-            background: rgba(17, 22, 34, 0.8);
-            border: 1px solid var(--border-card);
-            padding: 8px 18px;
-            border-radius: 30px;
-            font-size: 0.88rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .dot-green {
-            width: 8px;
-            height: 8px;
-            background-color: #2ecc71;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #2ecc71;
-        }
-
-        /* --- FOOTER --- */
-        .footer {
-            text-align: center;
-            font-size: 0.78rem;
-            color: #64748b;
-            padding: 20px;
-        }
-
-        /* --- WIDGET CHAT bas gauche --- */
-        .chat-widget {
+        /* ===== BADGE GALACTIQUE UPDATE ===== */
+        .galactic-badge {
             position: fixed;
-            bottom: 20px;
-            left: 20px;
-            background: white;
-            color: #0f172a;
-            border-radius: 14px;
-            padding: 14px 16px;
-            width: 290px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            z-index: 100;
+            bottom: 110px;
+            left: 0;
+            background: #bae6fd;
+            color: #0369a1;
+            font-weight: 900;
+            font-size: clamp(1.4rem, 3vw, 2.2rem);
+            padding: 12px 28px 12px 16px;
+            border-radius: 0 16px 16px 0;
+            letter-spacing: 0.5px;
+            z-index: 50;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
         }
 
-        .chat-header strong { font-size: 0.85rem; }
-        .chat-subtitle { font-size: 0.75rem; color: #64748b; margin: 2px 0 10px; }
-
-        .chat-btn-main {
-            display: block;
-            width: 100%;
-            background: #2563eb;
-            color: white;
-            text-align: center;
-            border-radius: 20px;
-            padding: 7px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        @media (max-width: 900px) {
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
             .nav-links { display: none; }
+        }
+
+        @media (max-width: 600px) {
+            .navbar { padding: 8px 14px; }
+            .navbar-right .lang-switch { display: none; }
+            .cta-group { flex-direction: column; width: 100%; max-width: 280px; }
+            .btn-primary, .btn-secondary { width: 100%; text-align: center; }
+            .galactic-badge { bottom: 70px; font-size: 1.1rem; padding: 8px 16px; }
         }
     </style>
 </head>
 <body>
 
+    <!-- IMAGE DE FOND -->
+    <div class="bg-image"></div>
+
+    <!-- COINS BISEAUTÉS -->
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
     <!-- NAVBAR -->
     <div class="navbar-wrapper">
         <nav class="navbar">
-            <div class="logo">
-                <div class="logo-icon">
-                    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5L2 14.5 12 19.5 22 14.5 12 9.5z"/></svg>
+            <div class="navbar-left">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <!-- Logo abstrait coloré -->
+                        <svg viewBox="0 0 36 36" width="34" height="34">
+                            <circle cx="14" cy="12" r="6" fill="#ec4899"/>
+                            <circle cx="22" cy="16" r="6" fill="#8b5cf6"/>
+                            <circle cx="15" cy="24" r="6" fill="#38bdf8"/>
+                        </svg>
+                    </div>
+                    Lumalia
                 </div>
-                Lumalia
+
+                <ul class="nav-links">
+                    <li><a href="#">News</a></li>
+                    <li><a href="#">Serveurs</a></li>
+                    <li><a href="#">Wiki</a></li>
+                    <li><a href="#">Launcher</a></li>
+                    <li><a href="#">Communauté</a></li>
+                </ul>
             </div>
 
-            <ul class="nav-links">
-                <li><a href="#" class="active">Serveurs</a></li>
-                <li><a href="#">Articles</a></li>
-                <li><a href="#">Wiki</a></li>
-                <li><a href="#">Voter</a></li>
-                <li><a href="#">Communauté</a></li>
-                <li><a href="#" class="shop">Boutique</a></li>
-            </ul>
+            <div class="navbar-right">
+                <span class="lang-switch">FR</span>
 
-            <div class="nav-actions">
-                <button class="icon-btn">
-                    <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <button class="icon-btn" title="Thème">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
                 </button>
-                <a href="#" class="btn-nav">Rejoindre</a>
+
+                <div class="user-profile">
+                    <div class="avatar">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#38bdf8">
+                            <rect x="4" y="6" width="16" height="12" rx="3"/>
+                            <circle cx="9" cy="12" r="1.5" fill="#000"/>
+                            <circle cx="15" cy="12" r="1.5" fill="#000"/>
+                        </svg>
+                    </div>
+                    Anilyse
+                </div>
+
+                <button class="icon-btn" title="Paramètres">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
             </div>
         </nav>
     </div>
 
     <!-- HERO -->
     <main class="hero">
-        <!-- Petit encart visuel style Lumalia -->
-        <div class="hero-banner">
-            <div class="corner corner-tl"></div>
-            <div class="corner corner-tr"></div>
-            <div class="corner corner-bl"></div>
-            <div class="corner corner-br"></div>
-            <div class="update-badge">GALACTIQUE UPDATE</div>
-        </div>
-
-        <h1>Fonde ta nation, <span>conquiers Lumalia</span></h1>
-        <p>Une reconstitution immersive où chaque territoire est dirigé par des joueurs. Diplomatie, industrie, guerre, exploration : à toi de jouer.</p>
+        <h1>Des serveurs,<br>plusieurs histoires</h1>
 
         <div class="cta-group">
-            <a href="#" class="btn-primary">▶ Télécharger le Launcher</a>
-            <a href="#" class="btn-secondary">Découvrir le jeu</a>
-        </div>
-
-        <div class="platform-info">Accessible sur ordinateur, console et mobile</div>
-        <div class="platforms">
-            <div>🖥️ PC</div>
-            <div>🎮 Console</div>
-            <div>📱 Mobile</div>
-        </div>
-
-        <div class="online-badge">
-            <span class="dot-green"></span>
-            <strong>362</strong> joueurs en ligne
+            <a href="#" class="btn-primary">Nous rejoindre</a>
+            <a href="#" class="btn-secondary">Explorez le Serveur</a>
         </div>
     </main>
 
-    <div class="footer">Lumalia · Serveur Minecraft 1.16.5 Forge</div>
-
-    <!-- WIDGET CHAT -->
-    <div class="chat-widget">
-        <div class="chat-header"><strong>Des questions ? Discutons !</strong></div>
-        <div class="chat-subtitle">Le support est absent</div>
-        <a href="#" class="chat-btn-main">Discuter sur Discord</a>
-    </div>
+    <!-- BADGE GALACTIQUE UPDATE -->
+    <div class="galactic-badge">GALACTIQUE UPDATE</div>
 
 </body>
 </html>
