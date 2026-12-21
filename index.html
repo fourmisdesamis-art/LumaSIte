@@ -4,300 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lumalia - Des serveurs, plusieurs histoires</title>
-    <style>
-        /* ===== RESET & BASE ===== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-        }
-
-        body {
-            background-color: #000;
-            color: #fff;
-            min-height: 100vh;
-            overflow: hidden;
-            position: relative;
-        }
-
-        /* ===== IMAGE DE FOND ===== */
-        .bg-image {
-            position: fixed;
-            inset: 0;
-            background-image: url('assets/img/GalactiqueUpdateMJ.png');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            z-index: -2;
-        }
-
-        /* ===== COINS BISEAUTÉS BLEU CLAIR ===== */
-        .corner {
-            position: fixed;
-            width: 0;
-            height: 0;
-            border-style: solid;
-            z-index: 5;
-            pointer-events: none;
-        }
-        .corner-tl {
-            top: 0; left: 0;
-            border-width: 70px 70px 0 0;
-            border-color: #bae6fd transparent transparent transparent;
-        }
-        .corner-tr {
-            top: 0; right: 0;
-            border-width: 0 70px 70px 0;
-            border-color: transparent #bae6fd transparent transparent;
-        }
-        .corner-bl {
-            bottom: 0; left: 0;
-            border-width: 0 0 70px 70px;
-            border-color: transparent transparent #bae6fd transparent;
-        }
-        .corner-br {
-            bottom: 0; right: 0;
-            border-width: 70px 0 0 70px;
-            border-color: transparent transparent transparent #bae6fd;
-        }
-
-        /* ===== NAVBAR ===== */
-        .navbar-wrapper {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 18px 24px 0;
-            display: flex;
-            justify-content: center;
-            z-index: 100;
-        }
-
-        .navbar {
-            width: 100%;
-            max-width: 1300px;
-            background: #bae6fd;
-            border-radius: 999px;
-            padding: 8px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-        }
-
-        .navbar-left {
-            display: flex;
-            align-items: center;
-            gap: 28px;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 800;
-            font-size: 1.35rem;
-            color: #000;
-            letter-spacing: -0.5px;
-        }
-
-        .logo-icon {
-            width: 34px;
-            height: 34px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 24px;
-            list-style: none;
-        }
-
-        .nav-links a {
-            color: #0f172a;
-            text-decoration: none;
-            font-size: 1rem;
-            font-weight: 600;
-            transition: opacity 0.2s;
-        }
-
-        .nav-links a:hover {
-            opacity: 0.65;
-        }
-
-        .navbar-right {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .lang-switch {
-            font-weight: 700;
-            color: #0f172a;
-            font-size: 0.95rem;
-        }
-
-        .icon-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #0f172a;
-        }
-
-        .icon-btn svg {
-            width: 22px;
-            height: 22px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2;
-        }
-
-        .user-profile {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            color: #0f172a;
-            font-size: 0.98rem;
-        }
-
-        .avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 6px;
-            background: #f8fafc;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            border: 2px solid #38bdf8;
-        }
-
-        /* ===== HERO ===== */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 100px 20px 60px;
-            position: relative;
-            z-index: 10;
-        }
-
-        .hero h1 {
-            font-size: clamp(2.2rem, 4.8vw, 3.8rem);
-            font-weight: 800;
-            line-height: 1.18;
-            margin-bottom: 38px;
-            color: #ffffff;
-            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
-            max-width: 800px;
-        }
-
-        .cta-group {
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .btn-primary {
-            background: #38bdf8;
-            color: #000;
-            padding: 16px 34px;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 1rem;
-            text-decoration: none;
-            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
-            transition: transform 0.2s, background 0.2s;
-        }
-
-        .btn-primary:hover {
-            background: #7dd3fc;
-            transform: translateY(-2px);
-        }
-
-        .btn-secondary {
-            background: #d1d5db;
-            color: #111827;
-            padding: 16px 34px;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 1rem;
-            text-decoration: none;
-            transition: transform 0.2s, background 0.2s;
-        }
-
-        .btn-secondary:hover {
-            background: #e5e7eb;
-            transform: translateY(-2px);
-        }
-
-        /* ===== BADGE GALACTIQUE UPDATE ===== */
-        .galactic-badge {
-            position: fixed;
-            bottom: 110px;
-            left: 0;
-            background: #bae6fd;
-            color: #0369a1;
-            font-weight: 900;
-            font-size: clamp(1.4rem, 3vw, 2.2rem);
-            padding: 12px 28px 12px 16px;
-            border-radius: 0 16px 16px 0;
-            letter-spacing: 0.5px;
-            z-index: 50;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-        }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 1024px) {
-            .nav-links { display: none; }
-        }
-
-        @media (max-width: 600px) {
-            .navbar { padding: 8px 14px; }
-            .navbar-right .lang-switch { display: none; }
-            .cta-group { flex-direction: column; width: 100%; max-width: 280px; }
-            .btn-primary, .btn-secondary { width: 100%; text-align: center; }
-            .galactic-badge { bottom: 70px; font-size: 1.1rem; padding: 8px 16px; }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
-    <!-- IMAGE DE FOND -->
+    <!-- Image de fond -->
     <div class="bg-image"></div>
 
-    <!-- COINS BISEAUTÉS -->
+    <!-- Coins biseautés bleu clair -->
     <div class="corner corner-tl"></div>
     <div class="corner corner-tr"></div>
     <div class="corner corner-bl"></div>
     <div class="corner corner-br"></div>
 
-    <!-- NAVBAR -->
+    <!-- Navbar -->
     <div class="navbar-wrapper">
         <nav class="navbar">
             <div class="navbar-left">
-                <div class="logo">
-                    <div class="logo-icon">
-                        <!-- Logo abstrait coloré -->
-                        <svg viewBox="0 0 36 36" width="34" height="34">
-                            <circle cx="14" cy="12" r="6" fill="#ec4899"/>
-                            <circle cx="22" cy="16" r="6" fill="#8b5cf6"/>
-                            <circle cx="15" cy="24" r="6" fill="#38bdf8"/>
-                        </svg>
-                    </div>
-                    Lumalia
-                </div>
+                <a href="#" class="logo">
+                    <img src="assets/img/logoluma.png" alt="Logo Lumalia" class="logo-img">
+                    <span>Lumalia</span>
+                </a>
 
                 <ul class="nav-links">
                     <li><a href="#">News</a></li>
@@ -309,31 +36,33 @@
             </div>
 
             <div class="navbar-right">
-                <span class="lang-switch">FR</span>
+                <button class="lang-switch" id="langBtn" type="button">FR</button>
 
-                <button class="icon-btn" title="Thème">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                <button class="icon-btn" id="themeBtn" type="button" title="Thème">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
                 </button>
 
                 <div class="user-profile">
                     <div class="avatar">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#38bdf8">
-                            <rect x="4" y="6" width="16" height="12" rx="3"/>
-                            <circle cx="9" cy="12" r="1.5" fill="#000"/>
-                            <circle cx="15" cy="12" r="1.5" fill="#000"/>
-                        </svg>
+                        <img src="assets/img/logoluma.png" alt="Avatar" class="avatar-img">
                     </div>
-                    Anilyse
+                    <span class="user-name">Anilyse</span>
                 </div>
 
-                <button class="icon-btn" title="Paramètres">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <button class="icon-btn" id="settingsBtn" type="button" title="Paramètres">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
                 </button>
             </div>
         </nav>
     </div>
 
-    <!-- HERO -->
+    <!-- Hero -->
     <main class="hero">
         <h1>Des serveurs,<br>plusieurs histoires</h1>
 
@@ -343,8 +72,9 @@
         </div>
     </main>
 
-    <!-- BADGE GALACTIQUE UPDATE -->
+    <!-- Badge -->
     <div class="galactic-badge">GALACTIQUE UPDATE</div>
 
+    <script src="assets/js/index.js"></script>
 </body>
 </html>
