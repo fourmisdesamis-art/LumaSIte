@@ -1,0 +1,303 @@
+/* ===== RESET & BASE ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+body {
+    background-color: #000;
+    color: #fff;
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+
+/* ===== IMAGE DE FOND ===== */
+.bg-image {
+    position: fixed;
+    inset: 0;
+    background-image: url('../img/GalactiqueUpdateMJ.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: -2;
+}
+
+/* ===== COINS BISEAUTÉS ===== */
+.corner {
+    position: fixed;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.corner-tl {
+    top: 0;
+    left: 0;
+    border-width: 70px 70px 0 0;
+    border-color: #bae6fd transparent transparent transparent;
+}
+
+.corner-tr {
+    top: 0;
+    right: 0;
+    border-width: 0 70px 70px 0;
+    border-color: transparent #bae6fd transparent transparent;
+}
+
+.corner-bl {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 70px 70px;
+    border-color: transparent transparent #bae6fd transparent;
+}
+
+.corner-br {
+    bottom: 0;
+    right: 0;
+    border-width: 70px 0 0 70px;
+    border-color: transparent transparent transparent #bae6fd;
+}
+
+/* ===== NAVBAR ===== */
+.navbar-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 18px 24px 0;
+    display: flex;
+    justify-content: center;
+    z-index: 100;
+}
+
+.navbar {
+    width: 100%;
+    max-width: 1300px;
+    background: #bae6fd;
+    border-radius: 999px;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: #000;
+    letter-spacing: -0.5px;
+    text-decoration: none;
+}
+
+.logo-img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.nav-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+}
+
+.nav-links a {
+    color: #0f172a;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: opacity 0.2s;
+}
+
+.nav-links a:hover {
+    opacity: 0.65;
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.lang-switch {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 0.95rem;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0f172a;
+}
+
+.icon-btn svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #0f172a;
+    font-size: 0.98rem;
+}
+
+.avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid #38bdf8;
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ===== HERO ===== */
+.hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 20px 60px;
+    position: relative;
+    z-index: 10;
+}
+
+.hero h1 {
+    font-size: clamp(2.2rem, 4.8vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.18;
+    margin-bottom: 38px;
+    color: #ffffff;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    max-width: 800px;
+}
+
+.cta-group {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.btn-primary {
+    background: #38bdf8;
+    color: #000;
+    padding: 16px 34px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+    transition: transform 0.2s, background 0.2s;
+}
+
+.btn-primary:hover {
+    background: #7dd3fc;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: #d1d5db;
+    color: #111827;
+    padding: 16px 34px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.btn-secondary:hover {
+    background: #e5e7eb;
+    transform: translateY(-2px);
+}
+
+/* ===== BADGE ===== */
+.galactic-badge {
+    position: fixed;
+    bottom: 110px;
+    left: 0;
+    background: #bae6fd;
+    color: #0369a1;
+    font-weight: 900;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    padding: 12px 28px 12px 16px;
+    border-radius: 0 16px 16px 0;
+    letter-spacing: 0.5px;
+    z-index: 50;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+    .nav-links {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        padding: 8px 14px;
+    }
+
+    .lang-switch {
+        display: none;
+    }
+
+    .cta-group {
+        flex-direction: column;
+        width: 100%;
+        max-width: 280px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+        text-align: center;
+    }
+
+    .galactic-badge {
+        bottom: 70px;
+        font-size: 1.1rem;
+        padding: 8px 16px;
+    }
+}
