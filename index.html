@@ -11,6 +11,14 @@
     <!-- Image de fond -->
     <div class="bg-image"></div>
 
+    <!-- Nuages Minecraft animés -->
+    <div class="clouds-layer" aria-hidden="true">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="cloud cloud-4"></div>
+    </div>
+
     <!-- Coins biseautés bleu clair -->
     <div class="corner corner-tl"></div>
     <div class="corner corner-tr"></div>
@@ -45,12 +53,16 @@
                     </svg>
                 </button>
 
-                <div class="user-profile">
-                    <div class="avatar">
-                        <img src="assets/img/logoluma.png" alt="Avatar" class="avatar-img">
-                    </div>
-                    <span class="user-name">Anilyse</span>
-                </div>
+                <a href="#" class="login-link" id="loginBtn">
+                    <span class="login-icon">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                            <polyline points="10 17 15 12 10 7"/>
+                            <line x1="15" y1="12" x2="3" y2="12"/>
+                        </svg>
+                    </span>
+                    Connexion
+                </a>
 
                 <button class="icon-btn" id="settingsBtn" type="button" title="Paramètres">
                     <svg viewBox="0 0 24 24">
@@ -71,9 +83,6 @@
             <a href="#" class="btn-secondary">Explorez le Serveur</a>
         </div>
     </main>
-
-    <!-- Badge -->
-    <div class="galactic-badge">GALACTIQUE UPDATE</div>
 
     <script src="assets/js/index.js"></script>
 </body>
