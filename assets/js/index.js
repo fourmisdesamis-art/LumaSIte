@@ -1,4 +1,4 @@
-// Bouton langue : bascule FR / EN (exemple simple)
+// Bascule FR / EN
 const langBtn = document.getElementById('langBtn');
 if (langBtn) {
     langBtn.addEventListener('click', () => {
@@ -6,7 +6,7 @@ if (langBtn) {
     });
 }
 
-// Bouton thème : petite animation / état visuel (sans casser le fond)
+// Bouton thème
 const themeBtn = document.getElementById('themeBtn');
 if (themeBtn) {
     themeBtn.addEventListener('click', () => {
@@ -14,7 +14,16 @@ if (themeBtn) {
     });
 }
 
-// Bouton paramètres : simple feedback console pour l'instant
+// Bouton Connexion
+const loginBtn = document.getElementById('loginBtn');
+if (loginBtn) {
+    loginBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        console.log('Redirection vers la page de connexion...');
+    });
+}
+
+// Bouton paramètres
 const settingsBtn = document.getElementById('settingsBtn');
 if (settingsBtn) {
     settingsBtn.addEventListener('click', () => {
