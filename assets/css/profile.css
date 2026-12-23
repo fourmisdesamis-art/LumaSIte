@@ -65,7 +65,7 @@ body::before {
     background: radial-gradient(circle, rgba(147, 197, 253, 0.6), transparent 70%);
 }
 
-/* Navbar identique au style.css */
+/* ===== NAVBAR ===== */
 .navbar {
     position: fixed;
     top: 0;
@@ -74,6 +74,7 @@ body::before {
     height: 64px;
     background: rgba(255, 255, 255, 0.72);
     backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.6);
     z-index: 100;
     display: flex;
@@ -113,6 +114,9 @@ body::before {
 }
 
 .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     padding: 7px 14px;
     border-radius: 999px;
     text-decoration: none;
@@ -133,6 +137,9 @@ body::before {
 }
 
 .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     height: 36px;
     padding: 0 14px;
     border-radius: 999px;
@@ -141,10 +148,37 @@ body::before {
     color: #0f172a;
     font-size: 0.82rem;
     font-weight: 700;
+    text-decoration: none;
     cursor: pointer;
 }
 
-/* Profil */
+.pill-btn.icon-only {
+    width: 36px;
+    padding: 0;
+}
+
+.btn-violet {
+    background: #7c5cff;
+    border-color: #7c5cff;
+    color: #fff;
+}
+
+.btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #0f172a;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+/* ===== WRAPPER ===== */
 .profile-wrapper {
     min-height: 100vh;
     display: flex;
@@ -153,6 +187,8 @@ body::before {
     padding: 100px 20px 60px;
 }
 
+/* ===== RECHERCHE ===== */
+.search-card,
 .profile-card {
     width: 100%;
     max-width: 680px;
@@ -164,6 +200,102 @@ body::before {
     box-shadow: 0 24px 70px rgba(15, 23, 42, 0.16);
 }
 
+.search-card h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin: 10px 0 6px;
+}
+
+.search-subtitle {
+    color: #64748b;
+    font-size: 0.92rem;
+    margin-bottom: 24px;
+}
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.search-form input {
+    flex: 1;
+    height: 46px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #fff;
+    font-size: 0.95rem;
+    outline: none;
+}
+
+.search-form input:focus {
+    border-color: #7c5cff;
+    box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.14);
+}
+
+.search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.search-empty {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 18px 0;
+}
+
+.result-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    text-decoration: none;
+    color: #0f172a;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.result-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(124, 92, 255, 0.45);
+    box-shadow: 0 8px 20px rgba(124, 92, 255, 0.12);
+}
+
+.result-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #7c5cff, #60a5fa);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+}
+
+.result-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.result-info strong {
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.result-info span {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+/* ===== PROFIL ===== */
 .profile-header {
     display: flex;
     align-items: center;
@@ -241,6 +373,7 @@ body::before {
 .profile-actions {
     display: flex;
     gap: 12px;
+    flex-wrap: wrap;
 }
 
 .btn-violet-solid {
@@ -258,10 +391,14 @@ body::before {
     box-shadow: 0 10px 24px rgba(124, 92, 255, 0.32);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
     .nav-links {
         display: none;
     }
+}
+
+@media (max-width: 640px) {
+    .search-card,
     .profile-card {
         padding: 28px 22px;
     }
@@ -272,5 +409,8 @@ body::before {
     .profile-stats {
         justify-content: center;
         flex-wrap: wrap;
+    }
+    .search-form {
+        flex-direction: column;
     }
 }
