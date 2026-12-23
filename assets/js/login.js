@@ -9,19 +9,13 @@ import {
 const authCard = document.getElementById('authCard');
 const switchButtons = document.querySelectorAll('.switch-btn');
 
-// Slider connexion / inscription
 switchButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
         const target = btn.dataset.target;
-        if (target === 'register') {
-            authCard.classList.add('register-mode');
-        } else {
-            authCard.classList.remove('register-mode');
-        }
+        authCard.classList.toggle('register-mode', target === 'register');
     });
 });
 
-// Message d'erreur / succès réutilisable
 function showMessage(formId, message, isError = true) {
     let box = document.querySelector(`#${formId} .form-message`);
     if (!box) {
@@ -34,6 +28,13 @@ function showMessage(formId, message, isError = true) {
     box.style.fontSize = '0.82rem';
     box.style.marginTop = '10px';
     box.style.textAlign = 'center';
+    box.style.fontWeight = '600';
+}
+
+// Formatage du pseudo pour l'URL : "Anilyse" -> "Anilyse" (on garde la casse, ou on met une majuscule)
+function formatPseudoForUrl(pseudo) {
+    const clean = pseudo.trim().replace(/\s+/g, '-');
+    return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
 
 // ===== CONNEXION =====
@@ -47,17 +48,17 @@ if (loginForm) {
 
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            console.log('Connecté :', userCredential.user.email);
-            // Redirection après connexion
-            window.location.href = '/';
+            const user = userCredential.user;
+            const pseudo = user.displayName || user.email.split('@')[0];
+            const urlPseudo = formatPseudoForUrl(pseudo);
+
+            showMessage('loginForm', 'Connexion réussie ! Redirection...', false);
+            setTimeout(() => {
+                window.location.href = `/profile/${encodeURIComponent(urlPseudo)}`;
+            }, 600);
         } catch (error) {
             console.error(error);
-            let msg = 'Erreur de connexion.';
-            if (error.code === 'auth/invalid-credential') msg = 'Email ou mot de passe incorrect.';
-            if (error.code === 'auth/user-not-found') msg = 'Aucun compte trouvé avec cet email.';
-            if (error.code === 'auth/wrong-password') msg = 'Mot de passe incorrect.';
-            if (error.code === 'auth/too-many-requests') msg = 'Trop de tentatives. Réessaie plus tard.';
-            showMessage('loginForm', msg, true);
+            showMessage('loginForm', 'Email ou mot de passe incorrect.', true);
         }
     });
 }
@@ -81,14 +82,18 @@ if (registerForm) {
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             await updateProfile(userCredential.user, { displayName: pseudo });
-            console.log('Compte créé :', userCredential.user.email);
-            window.location.href = '/';
+
+            const urlPseudo = formatPseudoForUrl(pseudo);
+            showMessage('registerForm', 'Compte créé ! Redirection vers ton profil...', false);
+            setTimeout(() => {
+                window.location.href = `/profile/${encodeURIComponent(urlPseudo)}`;
+            }, 600);
         } catch (error) {
             console.error(error);
             let msg = 'Erreur lors de l’inscription.';
             if (error.code === 'auth/email-already-in-use') msg = 'Cet email est déjà utilisé.';
             if (error.code === 'auth/invalid-email') msg = 'Adresse email invalide.';
-            if (error.code === 'auth/weak-password') msg = 'Le mot de passe doit contenir au moins 6 caractères.';
+            if (error.code === 'auth/weak-password') msg = 'Mot de passe trop faible (min. 6 caractères).';
             showMessage('registerForm', msg, true);
         }
     });
@@ -99,15 +104,13 @@ const forgotLink = document.querySelector('.forgot-link');
 if (forgotLink) {
     forgotLink.addEventListener('click', async (e) => {
         e.preventDefault();
-        const email = prompt('Entre ton adresse e-mail pour recevoir un lien de réinitialisation :');
+        const email = prompt('Entre ton adresse e-mail :');
         if (!email) return;
-
         try {
             await sendPasswordResetEmail(auth, email.trim());
-            alert('Un email de réinitialisation a été envoyé.');
-        } catch (error) {
-            console.error(error);
-            alert('Impossible d’envoyer l’email. Vérifie l’adresse.');
+            alert('Email de réinitialisation envoyé.');
+        } catch (err) {
+            alert('Impossible d’envoyer l’email.');
         }
     });
 }
