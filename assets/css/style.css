@@ -1,4 +1,3 @@
-/* ===== RESET & VARIABLES ===== */
 :root {
     --bg-base: #eef2ff;
     --text-dark: #0f172a;
@@ -31,7 +30,6 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* ===== AFFICHE EN FOND (visible) ===== */
 .bg-image {
     position: fixed;
     inset: 0;
@@ -43,19 +41,16 @@ body {
     opacity: 0.92;
 }
 
-/* Voile clair pour garder le texte lisible tout en voyant l'affiche */
 body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -2;
-    background:
-        linear-gradient(180deg, rgba(238, 242, 255, 0.55) 0%, rgba(238, 242, 255, 0.38) 45%, rgba(238, 242, 255, 0.62) 100%);
+    background: linear-gradient(180deg, rgba(238, 242, 255, 0.55) 0%, rgba(238, 242, 255, 0.38) 45%, rgba(238, 242, 255, 0.62) 100%);
     backdrop-filter: blur(1.5px);
     pointer-events: none;
 }
 
-/* ===== HALOS DE COULEUR ===== */
 .bg-shapes {
     position: fixed;
     inset: 0;
@@ -87,7 +82,6 @@ body::before {
     background: radial-gradient(circle, rgba(147, 197, 253, 0.55), transparent 70%);
 }
 
-/* ===== NAVBAR ===== */
 .navbar {
     position: fixed;
     top: 0;
@@ -213,7 +207,6 @@ body::before {
     border-color: var(--violet-hover);
 }
 
-/* ===== HERO ===== */
 .hero {
     min-height: 100vh;
     padding: 140px 20px 80px;
@@ -330,7 +323,6 @@ body::before {
     transform: translateY(-2px);
 }
 
-/* ===== STATS ===== */
 .stats-row {
     display: flex;
     align-items: flex-start;
@@ -361,7 +353,6 @@ body::before {
     text-transform: uppercase;
 }
 
-/* ===== SECTION SERVEURS ===== */
 .servers-section {
     padding: 90px 20px 140px;
     text-align: center;
@@ -396,7 +387,6 @@ body::before {
     text-shadow: 0 1px 12px rgba(255, 255, 255, 0.7);
 }
 
-/* ===== RESPONSIVE ===== */
 @media (max-width: 1180px) {
     .nav-links {
         display: none;
