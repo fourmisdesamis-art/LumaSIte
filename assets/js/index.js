@@ -1,4 +1,3 @@
-// Bascule FR / EN
 const langBtn = document.getElementById('langBtn');
 if (langBtn) {
     langBtn.addEventListener('click', () => {
@@ -14,7 +13,6 @@ if (langBtn) {
     });
 }
 
-// Bouton thème
 const themeBtn = document.getElementById('themeBtn');
 if (themeBtn) {
     themeBtn.addEventListener('click', () => {
@@ -23,14 +21,5 @@ if (themeBtn) {
         setTimeout(() => {
             themeBtn.style.transform = '';
         }, 200);
-    });
-}
-
-// Connexion
-const loginBtn = document.getElementById('loginBtn');
-if (loginBtn) {
-    loginBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        console.log('Ouverture de la page de connexion Lumalia...');
     });
 }
