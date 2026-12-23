@@ -34,7 +34,7 @@ function showMessage(formId, message, isError = true) {
     box.style.fontWeight = '600';
 }
 
-function formatPseudoForUrl(pseudo) {
+function formatPseudo(pseudo) {
     const clean = pseudo.trim().replace(/\s+/g, '-');
     return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
@@ -52,11 +52,11 @@ if (loginForm) {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
             const pseudo = user.displayName || user.email.split('@')[0];
-            const urlPseudo = formatPseudoForUrl(pseudo);
+            const urlPseudo = formatPseudo(pseudo);
 
             showMessage('loginForm', 'Connexion réussie ! Redirection...', false);
             setTimeout(() => {
-                window.location.href = `/profile/${encodeURIComponent(urlPseudo)}`;
+                window.location.href = `/profile/?user=${encodeURIComponent(urlPseudo)}`;
             }, 600);
         } catch (error) {
             console.error(error);
@@ -85,17 +85,16 @@ if (registerForm) {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             await updateProfile(userCredential.user, { displayName: pseudo });
 
-            // Enregistre le profil dans Firestore (doc ID = pseudo minuscule pour recherche facile)
             await setDoc(doc(db, 'profiles', pseudo.toLowerCase()), {
                 pseudo: pseudo,
                 email: email,
                 createdAt: new Date().toISOString()
             });
 
-            const urlPseudo = formatPseudoForUrl(pseudo);
+            const urlPseudo = formatPseudo(pseudo);
             showMessage('registerForm', 'Compte créé ! Redirection vers ton profil...', false);
             setTimeout(() => {
-                window.location.href = `/profile/${encodeURIComponent(urlPseudo)}`;
+                window.location.href = `/profile/?user=${encodeURIComponent(urlPseudo)}`;
             }, 600);
         } catch (error) {
             console.error(error);
