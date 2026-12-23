@@ -4,12 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lumalia - Des serveurs, plusieurs histoires</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
     <!-- Image de fond -->
     <div class="bg-image"></div>
+    <div class="bg-vignette"></div>
 
     <!-- Nuages Minecraft animés -->
     <div class="clouds-layer" aria-hidden="true">
@@ -35,11 +39,11 @@
                 </a>
 
                 <ul class="nav-links">
-                    <li><a href="#">News</a></li>
-                    <li><a href="#">Serveurs</a></li>
-                    <li><a href="#">Wiki</a></li>
-                    <li><a href="#">Launcher</a></li>
-                    <li><a href="#">Communauté</a></li>
+                    <li><a href="#" class="nav-link active">News</a></li>
+                    <li><a href="#" class="nav-link">Serveurs</a></li>
+                    <li><a href="#" class="nav-link">Wiki</a></li>
+                    <li><a href="#" class="nav-link">Launcher</a></li>
+                    <li><a href="#" class="nav-link">Communauté</a></li>
                 </ul>
             </div>
 
@@ -53,14 +57,12 @@
                     </svg>
                 </button>
 
-                <a href="#" class="login-link" id="loginBtn">
-                    <span class="login-icon">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-                            <polyline points="10 17 15 12 10 7"/>
-                            <line x1="15" y1="12" x2="3" y2="12"/>
-                        </svg>
-                    </span>
+                <a href="#" class="login-btn" id="loginBtn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                        <polyline points="10 17 15 12 10 7"/>
+                        <line x1="15" y1="12" x2="3" y2="12"/>
+                    </svg>
                     Connexion
                 </a>
 
@@ -76,10 +78,25 @@
 
     <!-- Hero -->
     <main class="hero">
-        <h1>Des serveurs,<br>plusieurs histoires</h1>
+        <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            Serveur ouvert · 1.16.5 Forge
+        </div>
+
+        <h1>Des serveurs,<br><span class="gradient-text">plusieurs histoires</span></h1>
+
+        <p class="hero-subtitle">
+            Rejoins une communauté passionnée et écris ton propre récit au cœur de Lumalia.
+        </p>
 
         <div class="cta-group">
-            <a href="#" class="btn-primary">Nous rejoindre</a>
+            <a href="#" class="btn-primary">
+                <span>Nous rejoindre</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                </svg>
+            </a>
             <a href="#" class="btn-secondary">Explorez le Serveur</a>
         </div>
     </main>
