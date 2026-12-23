@@ -14,7 +14,7 @@ if (langBtn) {
     });
 }
 
-// Bouton thème (simple feedback visuel)
+// Bouton thème
 const themeBtn = document.getElementById('themeBtn');
 if (themeBtn) {
     themeBtn.addEventListener('click', () => {
