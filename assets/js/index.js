@@ -2,41 +2,35 @@
 const langBtn = document.getElementById('langBtn');
 if (langBtn) {
     langBtn.addEventListener('click', () => {
-        langBtn.textContent = langBtn.textContent === 'FR' ? 'EN' : 'FR';
+        const isFr = langBtn.textContent.includes('FR');
+        langBtn.innerHTML = `
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            ${isFr ? 'EN' : 'FR'}
+        `;
     });
 }
 
-// Bouton thème
+// Bouton thème (simple feedback visuel)
 const themeBtn = document.getElementById('themeBtn');
 if (themeBtn) {
     themeBtn.addEventListener('click', () => {
-        document.body.classList.toggle('light-mode');
+        document.body.classList.toggle('dark-preview');
+        themeBtn.style.transform = 'rotate(20deg)';
+        setTimeout(() => {
+            themeBtn.style.transform = '';
+        }, 200);
     });
 }
 
-// Bouton Connexion
+// Connexion
 const loginBtn = document.getElementById('loginBtn');
 if (loginBtn) {
     loginBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        console.log('Redirection vers la page de connexion...');
-    });
-}
-
-// Bouton paramètres
-const settingsBtn = document.getElementById('settingsBtn');
-if (settingsBtn) {
-    settingsBtn.addEventListener('click', () => {
-        console.log('Ouverture des paramètres Lumalia...');
-    });
-}
-
-// Parallaxe souris très douce sur le fond
-const bgImage = document.querySelector('.bg-image');
-if (bgImage) {
-    window.addEventListener('mousemove', (e) => {
-        const x = (e.clientX / window.innerWidth - 0.5) * 10;
-        const y = (e.clientY / window.innerHeight - 0.5) * 10;
-        bgImage.style.transform = `scale(1.04) translate(${-x * 0.15}px, ${-y * 0.15}px)`;
+        console.log('Ouverture de la page de connexion Lumalia...');
     });
 }
