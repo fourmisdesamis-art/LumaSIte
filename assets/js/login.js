@@ -1,9 +1,12 @@
 import {
     auth,
+    db,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     updateProfile,
-    sendPasswordResetEmail
+    sendPasswordResetEmail,
+    doc,
+    setDoc
 } from './firebase-config.js';
 
 const authCard = document.getElementById('authCard');
@@ -31,13 +34,12 @@ function showMessage(formId, message, isError = true) {
     box.style.fontWeight = '600';
 }
 
-// Formatage du pseudo pour l'URL : "Anilyse" -> "Anilyse" (on garde la casse, ou on met une majuscule)
 function formatPseudoForUrl(pseudo) {
     const clean = pseudo.trim().replace(/\s+/g, '-');
     return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
 
-// ===== CONNEXION =====
+// CONNEXION
 const loginForm = document.getElementById('loginForm');
 if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
@@ -63,7 +65,7 @@ if (loginForm) {
     });
 }
 
-// ===== INSCRIPTION =====
+// INSCRIPTION
 const registerForm = document.getElementById('registerForm');
 if (registerForm) {
     registerForm.addEventListener('submit', async (e) => {
@@ -83,6 +85,13 @@ if (registerForm) {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             await updateProfile(userCredential.user, { displayName: pseudo });
 
+            // Enregistre le profil dans Firestore (doc ID = pseudo minuscule pour recherche facile)
+            await setDoc(doc(db, 'profiles', pseudo.toLowerCase()), {
+                pseudo: pseudo,
+                email: email,
+                createdAt: new Date().toISOString()
+            });
+
             const urlPseudo = formatPseudoForUrl(pseudo);
             showMessage('registerForm', 'Compte créé ! Redirection vers ton profil...', false);
             setTimeout(() => {
@@ -99,7 +108,7 @@ if (registerForm) {
     });
 }
 
-// ===== MOT DE PASSE OUBLIÉ =====
+// MOT DE PASSE OUBLIÉ
 const forgotLink = document.querySelector('.forgot-link');
 if (forgotLink) {
     forgotLink.addEventListener('click', async (e) => {
