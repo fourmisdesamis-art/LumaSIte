@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profil — Lumalia</title>
+    <title>Profils — Lumalia</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,6 +17,7 @@
         <span class="blob blob-2"></span>
     </div>
 
+    <!-- Même navbar que partout -->
     <header class="navbar">
         <div class="navbar-inner">
             <a href="/" class="logo">
@@ -26,50 +27,78 @@
 
             <nav class="nav-links">
                 <a href="/" class="nav-link">Accueil</a>
-                <a href="#" class="nav-link">Serveurs</a>
+                <a href="#" class="nav-link">Serveurs <span class="caret">▾</span></a>
                 <a href="#" class="nav-link">Actualités</a>
                 <a href="#" class="nav-link">Communauté</a>
                 <a href="#" class="nav-link">Forum</a>
             </nav>
 
             <div class="nav-actions">
-                <button class="pill-btn" id="logoutBtn" type="button">Déconnexion</button>
+                <button class="pill-btn lang-btn" id="langBtn" type="button">FR</button>
+                <button class="pill-btn icon-only" id="themeBtn" type="button" title="Thème">☾</button>
+                <a href="/login" class="pill-btn" id="loginNavBtn">Connexion</a>
+                <span class="pill-btn" id="navUser" style="display:none;"></span>
+                <button class="pill-btn btn-violet" id="logoutBtn" type="button" style="display:none;">Déconnexion</button>
             </div>
         </div>
     </header>
 
     <main class="profile-wrapper">
-        <section class="profile-card">
-            <div class="profile-header">
-                <div class="avatar" id="avatar">A</div>
-                <div class="profile-info">
-                    <span class="profile-badge">Profil Lumalia</span>
-                    <h1 id="profileName">Anilyse</h1>
-                    <p id="profileEmail" class="profile-email">email@exemple.com</p>
-                </div>
-            </div>
 
-            <div class="profile-stats">
-                <div class="stat">
-                    <span class="stat-value">0</span>
-                    <span class="stat-label">Temps de jeu</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-value">0</span>
-                    <span class="stat-label">Victoires</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-value">1</span>
-                    <span class="stat-label">Serveur</span>
-                </div>
-            </div>
+        <!-- Vue Recherche (/profile) -->
+        <section id="searchView" class="search-view" style="display:none;">
+            <div class="search-card">
+                <span class="profile-badge">Annuaire Lumalia</span>
+                <h1>Chercher un profil</h1>
+                <p class="search-subtitle">Entre un pseudo pour retrouver un joueur de la communauté.</p>
 
-            <div class="profile-actions">
-                <a href="/" class="btn-violet-solid">Retour à l'accueil</a>
+                <form id="searchForm" class="search-form">
+                    <input type="text" id="searchInput" placeholder="Ex : Anilyse" required>
+                    <button type="submit" class="btn-violet-solid">Rechercher</button>
+                </form>
+
+                <div id="searchResults" class="search-results">
+                    <p class="search-empty">Tape un pseudo pour commencer.</p>
+                </div>
             </div>
         </section>
+
+        <!-- Vue Profil (/profile/Anilyse) -->
+        <section id="profileView" class="profile-view" style="display:none;">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="avatar" id="avatar">A</div>
+                    <div class="profile-info">
+                        <span class="profile-badge" id="profileStatus">Profil Lumalia</span>
+                        <h1 id="profileName">Joueur</h1>
+                        <p id="profileEmail" class="profile-email">Membre Lumalia</p>
+                    </div>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="stat">
+                        <span class="stat-value">0</span>
+                        <span class="stat-label">Temps de jeu</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">0</span>
+                        <span class="stat-label">Victoires</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">1</span>
+                        <span class="stat-label">Serveur</span>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <a href="/profile" class="btn-outline">Chercher un autre profil</a>
+                    <a href="/" class="btn-violet-solid">Retour à l'accueil</a>
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <script type="module" src="../assets/js/profile.js?v=2"></script>
+    <script type="module" src="../assets/js/profile.js?v=3"></script>
 </body>
 </html>
