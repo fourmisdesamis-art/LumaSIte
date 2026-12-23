@@ -3,16 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lumalia - Des serveurs, plusieurs histoires</title>
+    <title>Lumalia — Des serveurs, plusieurs histoires</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 
-    <!-- Image de fond -->
+    <!-- Fond -->
     <div class="bg-image"></div>
+    <div class="bg-glow"></div>
     <div class="bg-vignette"></div>
 
     <!-- Nuages Minecraft animés -->
@@ -23,7 +24,7 @@
         <div class="cloud cloud-4"></div>
     </div>
 
-    <!-- Coins biseautés bleu clair -->
+    <!-- Coins biseautés lumineux -->
     <div class="corner corner-tl"></div>
     <div class="corner corner-tr"></div>
     <div class="corner corner-bl"></div>
@@ -39,7 +40,7 @@
                 </a>
 
                 <ul class="nav-links">
-                    <li><a href="#" class="nav-link active">News</a></li>
+                    <li><a href="#" class="nav-link active">Accueil</a></li>
                     <li><a href="#" class="nav-link">Serveurs</a></li>
                     <li><a href="#" class="nav-link">Wiki</a></li>
                     <li><a href="#" class="nav-link">Launcher</a></li>
@@ -58,7 +59,7 @@
                 </button>
 
                 <a href="#" class="login-btn" id="loginBtn">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4">
                         <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
                         <polyline points="10 17 15 12 10 7"/>
                         <line x1="15" y1="12" x2="3" y2="12"/>
@@ -80,24 +81,48 @@
     <main class="hero">
         <div class="hero-badge">
             <span class="pulse-dot"></span>
-            Serveur ouvert · 1.16.5 Forge
+            Saison 1 · Serveur ouvert
+            <span class="badge-sep"></span>
+            <span class="badge-highlight">1.16.5 Forge</span>
         </div>
 
-        <h1>Des serveurs,<br><span class="gradient-text">plusieurs histoires</span></h1>
+        <h1>
+            Des serveurs,<br>
+            <span class="gradient-text">plusieurs histoires</span>
+        </h1>
 
         <p class="hero-subtitle">
-            Rejoins une communauté passionnée et écris ton propre récit au cœur de Lumalia.
+            Rejoins une communauté passionnée, choisis ton camp et écris ton propre récit au cœur de Lumalia.
         </p>
 
         <div class="cta-group">
             <a href="#" class="btn-primary">
                 <span>Nous rejoindre</span>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6">
                     <line x1="5" y1="12" x2="19" y2="12"/>
                     <polyline points="12 5 19 12 12 19"/>
                 </svg>
             </a>
-            <a href="#" class="btn-secondary">Explorez le Serveur</a>
+            <a href="#" class="btn-secondary">
+                Explorer le serveur
+            </a>
+        </div>
+
+        <div class="hero-stats">
+            <div class="stat">
+                <span class="stat-value">362</span>
+                <span class="stat-label">Joueurs en ligne</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+                <span class="stat-value">24/7</span>
+                <span class="stat-label">Disponibilité</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+                <span class="stat-value">0%</span>
+                <span class="stat-label">Pay-to-Win</span>
+            </div>
         </div>
     </main>
 
