@@ -1,18 +1,18 @@
-import { auth, signOut, onAuthStateChanged } from './firebase-config.js';
+import { auth, signOut, onAuthStateChanged } from '/assets/js/firebase-config.js';
 
 (function injectNavbar() {
     const placeholder = document.getElementById('navbar-placeholder');
     if (!placeholder) return;
 
-    const isSubPage = window.location.pathname.includes('/profile');
-    const prefix = isSubPage ? '../' : '';
-    const activePage = isSubPage ? 'profile' : 'home';
+    const isProfile = window.location.pathname.includes('/profile');
+    const isSettings = window.location.pathname.includes('/settings');
+    const activePage = isProfile ? 'profile' : 'home';
 
     placeholder.innerHTML = `
     <header class="navbar">
         <div class="navbar-inner">
             <a href="/" class="logo">
-                <img src="${prefix}assets/img/logoluma.png" alt="Logo Lumalia" class="logo-img">
+                <img src="/assets/img/logoluma.png" alt="Logo Lumalia" class="logo-img">
                 <span>Lumalia</span>
             </a>
 
@@ -47,7 +47,7 @@ import { auth, signOut, onAuthStateChanged } from './firebase-config.js';
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             Profil
                         </a>
-                        <a href="/settings" class="dropdown-item" id="dropdownSettings">
+                        <a href="/settings/profile/" class="dropdown-item" id="dropdownSettings">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                             Paramètres
                         </a>
@@ -80,7 +80,6 @@ import { auth, signOut, onAuthStateChanged } from './firebase-config.js';
     const logoutBtn = document.getElementById('logoutBtn');
     const dropdownProfile = document.getElementById('dropdownProfile');
 
-    // Ouvre / ferme le menu
     if (accountTrigger) {
         accountTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
