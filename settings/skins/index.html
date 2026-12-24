@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramètres — Skins</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/settings.css">
+</head>
+<body>
+    <div id="navbar-placeholder"></div>
+
+    <main class="settings-page">
+        <div class="settings-header">
+            <span class="profile-badge">Mon compte</span>
+            <h1>Paramètres</h1>
+        </div>
+
+        <div class="settings-layout">
+            <aside class="settings-tabs">
+                <a class="settings-tab" href="/settings/profile/">Profil</a>
+                <a class="settings-tab active" href="/settings/skins/">Skins</a>
+                <a class="settings-tab" href="/settings/sanctions/">Sanctions</a>
+                <a class="settings-tab" href="/settings/sponsorships/">Parrainage</a>
+            </aside>
+
+            <section class="settings-content">
+                <div class="settings-panel active">
+                    <h2>Skins</h2>
+                    <p class="panel-desc">Importe jusqu'à 3 skins (PNG 64×64). Le skin actif s'affiche sur ton profil et en jeu via le mod Lumalia.</p>
+
+                    <div class="skins-grid" id="skinsGrid"></div>
+                    <input type="file" id="skinFileInput" accept="image/png" hidden>
+                    <p class="save-msg" id="skinSaveMsg"></p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script type="module" src="../../assets/js/navbar.js?v=2"></script>
+    <script type="module" src="../../assets/js/settings.js?v=2"></script>
+</body>
+</html>
