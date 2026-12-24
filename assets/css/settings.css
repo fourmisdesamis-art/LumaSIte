@@ -457,4 +457,95 @@
 }
 
 .referral-info span {
-    font-size: 0.76rem
+    font-size: 0.76rem;
+    color: #8b8ba7;
+}
+
+.danger-card {
+    border: 1px solid #ececf5;
+    border-radius: 18px;
+    padding: 20px 22px;
+    background: #fbfbff;
+    margin-bottom: 18px;
+}
+
+.danger-card h3 {
+    font-size: 1.02rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #1e1b2e;
+}
+
+.danger-card p {
+    font-size: 0.85rem;
+    color: #64648c;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.danger-card.danger-red {
+    border-color: #fecaca;
+    background: #fff5f5;
+}
+
+.btn-danger-solid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.25);
+}
+
+.btn-danger-solid:hover {
+    background: #b91c1c;
+}
+
+.save-msg {
+    margin-top: 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    min-height: 18px;
+}
+
+.btn-violet-solid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+}
+
+.btn-outline {
+    border: 1px solid #e4e4f2;
+    background: #fff;
+    cursor: pointer;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #1e1b2e;
+}
+
+@media (max-width: 900px) {
+    .settings-layout { grid-template-columns: 1fr; }
+    .settings-tabs { flex-direction: row; flex-wrap: wrap; }
+    .skins-grid { grid-template-columns: 1fr; }
+}
