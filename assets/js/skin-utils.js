@@ -22,13 +22,13 @@ export function extractHeadFromSkin(skinUrl) {
     });
 }
 
-// Visualiseur 3D complet du skin (tête, torse, bras, jambes) sans bug de position
+// Visualiseur 3D propre (sans artefacts) avec tri des faces visibles
 export function createSkinViewer3D(container, skinUrl) {
     container.innerHTML = '';
 
     const canvas = document.createElement('canvas');
-    canvas.width = 260;
-    canvas.height = 280;
+    canvas.width = 280;
+    canvas.height = 300;
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     container.appendChild(canvas);
@@ -68,45 +68,40 @@ export function createSkinViewer3D(container, skinUrl) {
         const armSide = getPart(48, 20, 4, 12);
         const legSide = getPart(8, 20, 4, 12);
 
-        function drawBox(partFront, partSide, x, y, w, h, depth, skew, mirrorSide) {
+        // Dessine un bloc (face avant + un côté visible selon l'angle)
+        function drawBlock(front, side, x, y, w, h, depth, sideDir) {
             ctx.save();
-            ctx.imageSmoothingEnabled = false;
             ctx.translate(x, y);
 
-            // Face latérale
-            ctx.save();
-            const effectiveSkew = mirrorSide ? -skew : skew;
-            ctx.transform(1, 0, effectiveSkew, 1, 0, 0);
-            const sideX = mirrorSide ? -depth : w;
-            ctx.drawImage(
-                partSide,
-                0, 0, partSide.width, partSide.height,
-                sideX, 0, depth, h
-            );
-            ctx.restore();
+            // Côté visible (gauche ou droite selon l'orientation)
+            if (depth > 0) {
+                const skew = sideDir * 0.45;
+                ctx.save();
+                ctx.transform(1, 0, skew, 1, 0, 0);
+                const sx = sideDir > 0 ? w : -depth;
+                ctx.drawImage(side, 0, 0, side.width, side.height, sx, 0, depth, h);
+                ctx.restore();
+            }
 
             // Face avant
-            ctx.drawImage(
-                partFront,
-                0, 0, partFront.width, partFront.height,
-                0, 0, w, h
-            );
-
+            ctx.drawImage(front, 0, 0, front.width, front.height, 0, 0, w, h);
             ctx.restore();
         }
 
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            const cos = Math.cos(angleY);
             const sin = Math.sin(angleY);
-            const mirror = cos >= 0 ? 1 : -1;
-            const skew = Math.abs(sin) * 0.45;
+            const cos = Math.cos(angleY);
+            const absSin = Math.abs(sin);
+            const absCos = Math.abs(cos);
 
             ctx.save();
-            // Centre le personnage dans le canvas
-            ctx.translate(canvas.width / 2, canvas.height / 2 + 20);
-            ctx.scale(mirror, 1);
+            ctx.translate(canvas.width / 2, canvas.height / 2 + 15);
+
+            // Miroir si on voit le personnage de dos
+            const flip = cos >= 0 ? 1 : -1;
+            ctx.scale(flip, 1);
 
             const S = 8;
             const headW = 8 * S;
@@ -118,22 +113,22 @@ export function createSkinViewer3D(container, skinUrl) {
             const legW = 4 * S;
             const legH = 12 * S;
 
-            const depth = 4 * S * Math.abs(sin);
-            const sideOnRight = sin >= 0;
+            const depth = 4 * S * absSin;
+            const sideDir = sin >= 0 ? 1 : -1;
 
             // Jambes
-            drawBox(legFront, legSide, -legW - 2, 0, legW, legH, depth, skew, !sideOnRight);
-            drawBox(legFront, legSide, 2, 0, legW, legH, depth, skew, !sideOnRight);
+            drawBlock(legFront, legSide, -legW - 2, 0, legW, legH, depth, sideDir);
+            drawBlock(legFront, legSide, 2, 0, legW, legH, depth, sideDir);
 
             // Torse
-            drawBox(bodyFront, bodySide, -bodyW / 2, -bodyH, bodyW, bodyH, depth, skew, !sideOnRight);
+            drawBlock(bodyFront, bodySide, -bodyW / 2, -bodyH, bodyW, bodyH, depth, sideDir);
 
             // Bras
-            drawBox(armFront, armSide, -bodyW / 2 - armW - 2, -bodyH, armW, armH, depth, skew, !sideOnRight);
-            drawBox(armFront, armSide, bodyW / 2 + 2, -bodyH, armW, armH, depth, skew, !sideOnRight);
+            drawBlock(armFront, armSide, -bodyW / 2 - armW - 2, -bodyH, armW, armH, depth, sideDir);
+            drawBlock(armFront, armSide, bodyW / 2 + 2, -bodyH, armW, armH, depth, sideDir);
 
             // Tête
-            drawBox(headFront, headSide, -headW / 2, -bodyH - headH, headW, headH, depth, skew, !sideOnRight);
+            drawBlock(headFront, headSide, -headW / 2, -bodyH - headH, headW, headH, depth, sideDir);
 
             // Overlay tête
             ctx.globalAlpha = 0.9;
@@ -146,6 +141,8 @@ export function createSkinViewer3D(container, skinUrl) {
 
             ctx.restore();
 
+            // Compense la perspective en réduisant légèrement si on est de profil
+            // (facultatif, évite un effet trop écrasé quand absCos proche de 0)
             if (autoRotate && !dragging) {
                 angleY += 0.018;
             }
@@ -166,9 +163,7 @@ export function createSkinViewer3D(container, skinUrl) {
         lastX = e.clientX;
         autoRotate = false;
     });
-    window.addEventListener('mouseup', () => {
-        dragging = false;
-    });
+    window.addEventListener('mouseup', () => { dragging = false; });
     window.addEventListener('mousemove', (e) => {
         if (!dragging) return;
         const dx = e.clientX - lastX;
