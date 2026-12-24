@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Membres</title>
+    <link rel="icon" type="image/png" href="/assets/img/logoluma.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="admin-body">
+
+    <div id="accessDenied" class="admin-403" style="display:none;">
+        <div class="admin-403-icon">!</div>
+        <span class="admin-403-kicker">403 · ACCÈS REFUSÉ</span>
+        <h1>Vos administrateurs ne vous ont pas accordé la permission « Page admin : dashboard ».</h1>
+        <p>Contactez un administrateur qui détient déjà cette permission pour qu'il vous l'accorde depuis la matrice de permissions du panel.</p>
+        <code>Code technique : admin-page-dashboard</code>
+        <div class="admin-403-actions">
+            <button class="btn-outline" id="backBtn" type="button">← Page précédente</button>
+            <a href="/" class="btn-dark-solid">Retour à l'accueil</a>
+        </div>
+    </div>
+
+    <div id="adminApp" class="admin-shell" style="display:none;">
+        <aside class="admin-sidebar">
+            <div class="sidebar-top">
+                <a href="/" class="sidebar-brand">
+                    <img src="/assets/img/logoluma.png" alt="Lumalia">
+                    <div>
+                        <strong>Lumalia</strong>
+                        <span>Admin Panel</span>
+                    </div>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <span class="sidebar-section">PRINCIPAL</span>
+                <a class="sidebar-link" href="/admin/">
+                    <span class="link-icon">🏠</span> Accueil
+                </a>
+                <a class="sidebar-link" href="/admin/reserve/">
+                    <span class="link-icon">🔒</span> Réservé
+                </a>
+                <a class="sidebar-link" href="/admin/grade/">
+                    <span class="link-icon">🎖️</span> Grades
+                </a>
+                <a class="sidebar-link active" href="/admin/members/">
+                    <span class="link-icon">👥</span> Membres
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="/" class="sidebar-back">↗ Retour au site</a>
+                <div class="sidebar-user">
+                    <div class="sidebar-avatar" id="sidebarAvatar">A</div>
+                    <div class="sidebar-user-info">
+                        <strong id="sidebarPseudo">Admin</strong>
+                        <span id="sidebarEmail">admin@lumalia.fr</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-search">
+                    <span>🔍</span>
+                    <input type="text" id="globalSearch" placeholder="Rechercher un joueur...">
+                    <kbd>Ctrl K</kbd>
+                </div>
+                <div class="topbar-right">
+                    <button class="topbar-icon" type="button" title="Notifications">🔔</button>
+                    <div class="topbar-profile">
+                        <span class="topbar-avatar" id="topbarAvatar">A</span>
+                        <span id="topbarPseudo">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="admin-content-area">
+                <section class="admin-section active" id="section-members">
+                    <div class="section-heading">
+                        <span class="kicker">COMMUNAUTÉ</span>
+                        <h2>Membres</h2>
+                        <p>Recherche un joueur et attribue-lui un grade via le menu ⋮.</p>
+                    </div>
+
+                    <div class="members-search-bar">
+                        <input type="text" id="memberSearchInput" placeholder="Rechercher un pseudo ou email...">
+                        <button class="btn-blue-solid" id="memberSearchBtn" type="button">Rechercher</button>
+                    </div>
+
+                    <div class="members-list" id="membersList">
+                        <p class="admin-empty">Chargement des membres...</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="/assets/js/admin.js?v=4"></script>
+</body>
+</html>
