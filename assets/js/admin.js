@@ -23,7 +23,7 @@ const isMembersPage = path.includes('/admin/members');
 
 // 👉 Mets ton email admin ici en secours si le champ admin:true ne passe pas
 const ADMIN_EMAILS = [
-    'ton-email@exemple.com'
+    'anilyseamis@gmail.com'
 ];
 
 document.getElementById('backBtn')?.addEventListener('click', () => {
