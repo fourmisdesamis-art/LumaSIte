@@ -5,8 +5,10 @@ import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
     const placeholder = document.getElementById('navbar-placeholder');
     if (!placeholder) return;
 
-    const isProfile = window.location.pathname.includes('/profile');
-    const activePage = isProfile ? 'profile' : 'home';
+    const path = window.location.pathname;
+    const isProfile = path.includes('/profile');
+    const isActualites = path.includes('/actualites');
+    const activePage = isProfile ? 'profile' : isActualites ? 'actualites' : 'home';
 
     placeholder.innerHTML = `
     <header class="navbar">
@@ -19,7 +21,7 @@ import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
             <nav class="nav-links">
                 <a href="/" class="nav-link ${activePage === 'home' ? 'active' : ''}">Accueil</a>
                 <a href="#" class="nav-link">Serveurs <span class="caret">▾</span></a>
-                <a href="#" class="nav-link">Actualités</a>
+                <a href="/actualites/" class="nav-link ${activePage === 'actualites' ? 'active' : ''}">Actualités</a>
                 <a href="#" class="nav-link">Communauté</a>
                 <a href="#" class="nav-link">Forum</a>
             </nav>
@@ -111,7 +113,6 @@ import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
                 dropdownProfile.href = `/profile/?user=${encodeURIComponent(pseudo)}`;
             }
 
-            // Charge le skin actif pour remplacer la tête de Steve
             try {
                 const snap = await getDoc(doc(db, 'profiles', pseudo.toLowerCase()));
                 if (snap.exists()) {
