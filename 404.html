@@ -2,19 +2,14 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Redirection...</title>
+    <title>Redirection…</title>
     <script>
-        // Si l'URL est /profile/Anilyse -> redirige vers /profile/?user=Anilyse
-        (function () {
-            var path = window.location.pathname;
-            var match = path.match(/^\/profile\/(.+)$/);
-            if (match && match[1]) {
-                var pseudo = decodeURIComponent(match[1]);
-                window.location.replace('/profile/?user=' + encodeURIComponent(pseudo));
-            } else {
-                window.location.replace('/');
-            }
-        })();
+        var path = window.location.pathname;
+        if (path === '/settings' || path === '/settings/') {
+            window.location.replace('/settings/profile/');
+        } else {
+            window.location.replace('/');
+        }
     </script>
 </head>
 <body></body>
