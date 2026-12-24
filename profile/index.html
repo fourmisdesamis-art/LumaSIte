@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil — Lumalia</title>
+    <link rel="icon" type="image/png" href="/assets/img/logoluma.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/style.css">
-    <link rel="stylesheet" href="../assets/css/profile.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/profile.css">
 </head>
 <body>
 
@@ -22,7 +23,6 @@
 
     <main class="profile-page">
 
-        <!-- Vue Recherche (/profile) -->
         <section id="searchView" class="search-view" style="display:none;">
             <div class="search-card">
                 <span class="profile-badge">Annuaire Lumalia</span>
@@ -40,14 +40,10 @@
             </div>
         </section>
 
-        <!-- Vue Profil (/profile/?user=...) -->
         <section id="profileView" class="profile-view" style="display:none;">
-
-            <!-- Carte d'identité -->
             <div class="identity-card">
                 <div class="identity-left">
-                    <div class="steve-avatar" aria-label="Avatar Steve">
-                        <!-- Tête de Steve en pixel art SVG -->
+                    <div class="steve-avatar" aria-label="Avatar">
                         <svg viewBox="0 0 8 8" shape-rendering="crispEdges">
                             <rect width="8" height="8" fill="#b5886b"/>
                             <rect x="0" y="0" width="8" height="2" fill="#2d2d2d"/>
@@ -78,14 +74,10 @@
                 </div>
             </div>
 
-            <!-- Grille principale -->
             <div class="profile-layout">
-
-                <!-- Colonne gauche : stats globales -->
                 <aside class="profile-side">
                     <div class="side-card">
                         <h2 class="side-title">Statistiques générales</h2>
-
                         <div class="stat-line">
                             <span class="stat-line-label">Temps de jeu total</span>
                             <strong class="stat-line-value" id="totalPlaytime">0h</strong>
@@ -117,7 +109,6 @@
                     </div>
                 </aside>
 
-                <!-- Colonne droite : serveur Azur -->
                 <section class="profile-main-col">
                     <div class="server-block">
                         <div class="server-header">
@@ -158,9 +149,7 @@
                         </div>
 
                         <div class="server-footer">
-                            <button class="btn-toxicity" type="button">
-                                ⚒ Voir le punisher
-                            </button>
+                            <button class="btn-toxicity" type="button">⚒ Voir le punisher</button>
                         </div>
                     </div>
 
@@ -169,14 +158,11 @@
                         <a href="/" class="btn-violet-solid">Retour à l'accueil</a>
                     </div>
                 </section>
-
             </div>
-
         </section>
-
     </main>
 
-    <script type="module" src="../assets/js/navbar.js?v=2"></script>
-    <script type="module" src="../assets/js/profile.js?v=5"></script>
+    <script type="module" src="/assets/js/navbar.js?v=10"></script>
+    <script type="module" src="/assets/js/profile.js?v=10"></script>
 </body>
 </html>
