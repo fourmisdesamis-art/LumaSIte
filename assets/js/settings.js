@@ -4,7 +4,9 @@ import {
     onAuthStateChanged,
     doc,
     getDoc,
-    updateDoc
+    updateDoc,
+    deleteDoc,
+    deleteUser
 } from '/assets/js/firebase-config.js';
 
 let currentUser = null;
@@ -15,8 +17,9 @@ const isProfilePage = path.includes('/settings/profile');
 const isSkinsPage = path.includes('/settings/skins');
 const isSanctionsPage = path.includes('/settings/sanctions');
 const isReferralPage = path.includes('/settings/sponsorships');
+const isPrivacyZonePage = path.includes('/settings/privacy-zone');
 
-const IMGBB_API_KEY = "24caa6941630a33005bf7375722ad310";
+const IMGBB_API_KEY ="24caa6941630a33005bf7375722ad310";
 
 async function uploadSkinToImgBB(file) {
     const formData = new FormData();
@@ -28,6 +31,100 @@ async function uploadSkinToImgBB(file) {
     const json = await res.json();
     if (!json.success) throw new Error('Upload ImgBB échoué');
     return json.data.url;
+}
+
+// ===== APERÇU 3D D'UN SKIN (Cube Minecraft tournant) =====
+function createSkinViewer3D(container, skinUrl) {
+    container.innerHTML = '';
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 160;
+    container.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = skinUrl;
+
+    let angleY = 0.6;
+    let dragging = false;
+    let lastX = 0;
+    let autoRotate = true;
+
+    img.onload = () => {
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Récupère la tête (8x8) du skin 64x64
+            const headCanvas = document.createElement('canvas');
+            headCanvas.width = 8;
+            headCanvas.height = 8;
+            const hctx = headCanvas.getContext('2d');
+            // Face avant tête : x=8, y=8, 8x8
+            hctx.drawImage(img, 8, 8, 8, 8, 0, 0, 8, 8);
+            // Overlay tête : x=40, y=8, 8x8
+            try {
+                hctx.drawImage(img, 40, 8, 8, 8, 0, 0, 8, 8);
+            } catch {}
+
+            const size = 84;
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            // Simulation cube 3D simple : face avant + côtés avec effet de perspective
+            const cos = Math.cos(angleY);
+            const sin = Math.sin(angleY);
+
+            // Face avant
+            const frontWidth = Math.abs(cos) * size;
+            const sideWidth = Math.abs(sin) * size;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // Côté gauche ou droit
+            if (sin > 0) {
+                ctx.save();
+                ctx.transform(1, 0, -0.5 * sin, 1, -frontWidth / 2, 0);
+                ctx.globalAlpha = 0.75;
+                ctx.fillStyle = '#8b5e43';
+                ctx.fillRect(-sideWidth, -size / 2, sideWidth, size);
+                ctx.restore();
+            } else {
+                ctx.save();
+                ctx.transform(1, 0, 0.5 * sin, 1, frontWidth / 2, 0);
+                ctx.globalAlpha = 0.75;
+                ctx.fillStyle = '#8b5e43';
+                ctx.fillRect(0, -size / 2, sideWidth, size);
+                ctx.restore();
+            }
+
+            // Face avant (tête)
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(headCanvas, -frontWidth / 2, -size / 2, frontWidth, size);
+
+            ctx.restore();
+
+            if (autoRotate && !dragging) {
+                angleY += 0.015;
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    };
+
+    // Drag pour tourner
+    container.addEventListener('mousedown', (e) => {
+        dragging = true;
+        lastX = e.clientX;
+    });
+    window.addEventListener('mouseup', () => { dragging = false; });
+    window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        angleY += dx * 0.02;
+    });
 }
 
 onAuthStateChanged(auth, async (user) => {
@@ -103,6 +200,7 @@ onAuthStateChanged(auth, async (user) => {
                             <button class="skin-btn choose" data-url="${skin.url}" type="button">Choisir</button>
                             <button class="skin-btn delete" data-id="${skin.id}" type="button">Suppr.</button>
                         </div>
+                        <div class="skin-viewer-3d" data-url="${skin.url}"></div>
                     `;
                 } else {
                     card.innerHTML = `
@@ -111,6 +209,11 @@ onAuthStateChanged(auth, async (user) => {
                 }
                 skinsGrid.appendChild(card);
             }
+
+            // Crée les visionneuses 3D
+            skinsGrid.querySelectorAll('.skin-viewer-3d').forEach((viewer) => {
+                createSkinViewer3D(viewer, viewer.dataset.url);
+            });
 
             skinsGrid.querySelectorAll('.skin-empty').forEach((el) => {
                 el.addEventListener('click', () => {
@@ -194,5 +297,116 @@ onAuthStateChanged(auth, async (user) => {
                 document.getElementById('copyReferralBtn').textContent = 'Copier';
             }, 1800);
         });
+
+        // Affiche la liste des filleuls avec leur skin
+        const listEl = document.getElementById('referralList');
+        const users = data.referralUsers || [];
+
+        async function renderReferralUsers() {
+            if (!listEl) return;
+            if (!users.length) {
+                listEl.innerHTML = '<p class="search-empty">Aucun filleul pour le moment.</p>';
+                return;
+            }
+            listEl.innerHTML = '';
+            for (const u of users) {
+                // Va chercher le skin actif du filleul
+                let avatarHtml = u.pseudo.charAt(0).toUpperCase();
+                try {
+                    const snapUser = await getDoc(doc(db, 'profiles', u.pseudo.toLowerCase()));
+                    if (snapUser.exists()) {
+                        const userData = snapUser.data();
+                        if (userData.activeSkin) {
+                            avatarHtml = `<img src="${userData.activeSkin}" alt="${u.pseudo}">`;
+                        }
+                    }
+                } catch {}
+
+                const a = document.createElement('a');
+                a.className = 'referral-item';
+                a.href = `/profile/?user=${encodeURIComponent(u.pseudo)}`;
+                a.innerHTML = `
+                    <div class="referral-avatar">${avatarHtml}</div>
+                    <div class="referral-info">
+                        <strong>${u.pseudo}</strong>
+                        <span>Inscrit le ${new Date(u.joinedAt).toLocaleDateString('fr-FR')}</span>
+                    </div>
+                `;
+                listEl.appendChild(a);
+            }
+        }
+
+        renderReferralUsers();
+    }
+
+    // ===== ZONE DANGEREUSE =====
+    if (isPrivacyZonePage) {
+        const disableBtn = document.getElementById('toggleDisableBtn');
+        const disableMsg = document.getElementById('disableMsg');
+        const scheduleDeleteBtn = document.getElementById('scheduleDeleteBtn');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const scheduleMsg = document.getElementById('scheduleMsg');
+        const deleteNowBtn = document.getElementById('deleteNowBtn');
+        const deleteNowMsg = document.getElementById('deleteNowMsg');
+
+        const isDisabled = !!data.disabled;
+        const deletionScheduledAt = data.deletionScheduledAt || null;
+
+        // État initial désactivation
+        if (disableBtn) {
+            disableBtn.textContent = isDisabled ? 'Réactiver mon compte' : 'Désactiver mon compte';
+            disableBtn.addEventListener('click', async () => {
+                const newState = !isDisabled;
+                await updateDoc(doc(db, 'profiles', profileDocId), { disabled: newState });
+                disableMsg.textContent = newState ? 'Compte désactivé.' : 'Compte réactivé.';
+                disableMsg.style.color = newState ? '#dc2626' : '#16a34a';
+                disableBtn.textContent = newState ? 'Réactiver mon compte' : 'Désactiver mon compte';
+            });
+        }
+
+        // État initial suppression programmée
+        if (deletionScheduledAt) {
+            scheduleMsg.textContent = `Suppression programmée le ${new Date(deletionScheduledAt).toLocaleDateString('fr-FR')}.`;
+            scheduleMsg.style.color = '#dc2626';
+            cancelDeleteBtn.style.display = 'inline-flex';
+            scheduleDeleteBtn.style.display = 'none';
+        }
+
+        if (scheduleDeleteBtn) {
+            scheduleDeleteBtn.addEventListener('click', async () => {
+                const deleteAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+                await updateDoc(doc(db, 'profiles', profileDocId), { deletionScheduledAt: deleteAt });
+                scheduleMsg.textContent = `Suppression programmée le ${new Date(deleteAt).toLocaleDateString('fr-FR')}.`;
+                scheduleMsg.style.color = '#dc2626';
+                scheduleDeleteBtn.style.display = 'none';
+                cancelDeleteBtn.style.display = 'inline-flex';
+            });
+        }
+
+        if (cancelDeleteBtn) {
+            cancelDeleteBtn.addEventListener('click', async () => {
+                await updateDoc(doc(db, 'profiles', profileDocId), { deletionScheduledAt: null });
+                scheduleMsg.textContent = 'Suppression annulée.';
+                scheduleMsg.style.color = '#16a34a';
+                cancelDeleteBtn.style.display = 'none';
+                scheduleDeleteBtn.style.display = 'inline-flex';
+            });
+        }
+
+        if (deleteNowBtn) {
+            deleteNowBtn.addEventListener('click', async () => {
+                const confirmed = confirm('Supprimer définitivement ton compte ? Cette action est irréversible.');
+                if (!confirmed) return;
+                try {
+                    await deleteDoc(doc(db, 'profiles', profileDocId));
+                    await deleteUser(currentUser);
+                    window.location.href = '/';
+                } catch (err) {
+                    console.error(err);
+                    deleteNowMsg.textContent = 'Erreur lors de la suppression.';
+                    deleteNowMsg.style.color = '#dc2626';
+                }
+            });
+        }
     }
 });
