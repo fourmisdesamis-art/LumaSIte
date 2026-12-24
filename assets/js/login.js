@@ -14,8 +14,7 @@ const switchButtons = document.querySelectorAll('.switch-btn');
 
 switchButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-        const target = btn.dataset.target;
-        authCard.classList.toggle('register-mode', target === 'register');
+        authCard.classList.toggle('register-mode', btn.dataset.target === 'register');
     });
 });
 
@@ -44,7 +43,6 @@ const loginForm = document.getElementById('loginForm');
 if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-
         const email = document.getElementById('loginEmail').value.trim();
         const password = document.getElementById('loginPassword').value;
 
@@ -52,11 +50,9 @@ if (loginForm) {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
             const pseudo = user.displayName || user.email.split('@')[0];
-            const urlPseudo = formatPseudo(pseudo);
-
             showMessage('loginForm', 'Connexion réussie ! Redirection...', false);
             setTimeout(() => {
-                window.location.href = `/profile/?user=${encodeURIComponent(urlPseudo)}`;
+                window.location.href = `/profile/?user=${encodeURIComponent(formatPseudo(pseudo))}`;
             }, 600);
         } catch (error) {
             console.error(error);
@@ -70,7 +66,6 @@ const registerForm = document.getElementById('registerForm');
 if (registerForm) {
     registerForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-
         const pseudo = document.getElementById('registerPseudo').value.trim();
         const email = document.getElementById('registerEmail').value.trim();
         const password = document.getElementById('registerPassword').value;
@@ -85,16 +80,18 @@ if (registerForm) {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             await updateProfile(userCredential.user, { displayName: pseudo });
 
+            const now = new Date().toISOString();
             await setDoc(doc(db, 'profiles', pseudo.toLowerCase()), {
                 pseudo: pseudo,
                 email: email,
-                createdAt: new Date().toISOString()
+                description: '',
+                createdAt: now,
+                lastLoginAt: now
             });
 
-            const urlPseudo = formatPseudo(pseudo);
             showMessage('registerForm', 'Compte créé ! Redirection vers ton profil...', false);
             setTimeout(() => {
-                window.location.href = `/profile/?user=${encodeURIComponent(urlPseudo)}`;
+                window.location.href = `/profile/?user=${encodeURIComponent(formatPseudo(pseudo))}`;
             }, 600);
         } catch (error) {
             console.error(error);
@@ -117,7 +114,7 @@ if (forgotLink) {
         try {
             await sendPasswordResetEmail(auth, email.trim());
             alert('Email de réinitialisation envoyé.');
-        } catch (err) {
+        } catch {
             alert('Impossible d’envoyer l’email.');
         }
     });
