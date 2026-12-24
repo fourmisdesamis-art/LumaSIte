@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profils — Lumalia</title>
+    <title>Profil — Lumalia</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,33 +17,10 @@
         <span class="blob blob-2"></span>
     </div>
 
-    <!-- Même navbar que partout -->
-    <header class="navbar">
-        <div class="navbar-inner">
-            <a href="/" class="logo">
-                <img src="../assets/img/logoluma.png" alt="Logo Lumalia" class="logo-img">
-                <span>Lumalia</span>
-            </a>
+    <!-- Navbar injectée -->
+    <div id="navbar-placeholder"></div>
 
-            <nav class="nav-links">
-                <a href="/" class="nav-link">Accueil</a>
-                <a href="#" class="nav-link">Serveurs <span class="caret">▾</span></a>
-                <a href="#" class="nav-link">Actualités</a>
-                <a href="#" class="nav-link">Communauté</a>
-                <a href="#" class="nav-link">Forum</a>
-            </nav>
-
-            <div class="nav-actions">
-                <button class="pill-btn lang-btn" id="langBtn" type="button">FR</button>
-                <button class="pill-btn icon-only" id="themeBtn" type="button" title="Thème">☾</button>
-                <a href="/login" class="pill-btn" id="loginNavBtn">Connexion</a>
-                <span class="pill-btn" id="navUser" style="display:none;"></span>
-                <button class="pill-btn btn-violet" id="logoutBtn" type="button" style="display:none;">Déconnexion</button>
-            </div>
-        </div>
-    </header>
-
-    <main class="profile-wrapper">
+    <main class="profile-page">
 
         <!-- Vue Recherche (/profile) -->
         <section id="searchView" class="search-view" style="display:none;">
@@ -63,42 +40,133 @@
             </div>
         </section>
 
-        <!-- Vue Profil (/profile/Anilyse) -->
+        <!-- Vue Profil (/profile/?user=...) -->
         <section id="profileView" class="profile-view" style="display:none;">
-            <div class="profile-card">
-                <div class="profile-header">
-                    <div class="avatar" id="avatar">A</div>
-                    <div class="profile-info">
-                        <span class="profile-badge" id="profileStatus">Profil Lumalia</span>
-                        <h1 id="profileName">Joueur</h1>
-                        <p id="profileEmail" class="profile-email">Membre Lumalia</p>
-                    </div>
-                </div>
 
-                <div class="profile-stats">
-                    <div class="stat">
-                        <span class="stat-value">0</span>
-                        <span class="stat-label">Temps de jeu</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-value">0</span>
-                        <span class="stat-label">Victoires</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-value">1</span>
-                        <span class="stat-label">Serveur</span>
-                    </div>
-                </div>
+            <!-- En-tête profil -->
+            <div class="profile-hero">
+                <div class="profile-avatar" id="avatar">A</div>
+                <div class="profile-main">
+                    <h1 id="profileName">anilyseamisYT1</h1>
 
-                <div class="profile-actions">
-                    <a href="/profile" class="btn-outline">Chercher un autre profil</a>
-                    <a href="/" class="btn-violet-solid">Retour à l'accueil</a>
+                    <div class="profile-meta">
+                        <span><i class="meta-dot"></i> Vu il y a 3 mois</span>
+                        <span><i class="meta-cal"></i> Membre depuis 30 janv. 2026</span>
+                        <span><i class="meta-star"></i> Première connexion le 30 janv. 2026</span>
+                    </div>
+
+                    <div class="profile-bio">
+                        Roi de Sardaigne, affilié et Guide Cyan
+                    </div>
                 </div>
             </div>
+
+            <!-- Cartes stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">⏱</div>
+                    <div>
+                        <span class="stat-title">Temps de jeu</span>
+                        <strong class="stat-big">15j 5h</strong>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">▤</div>
+                    <div>
+                        <span class="stat-title">Serveurs joués</span>
+                        <strong class="stat-big">10 / 11</strong>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div>
+                        <span class="stat-title">Points de succès</span>
+                        <strong class="stat-big">indisponible</strong>
+                    </div>
+                </div>
+                <div class="stat-card toxicity">
+                    <span class="stat-title">Toxicité</span>
+                    <span class="toxicity-pill">0 pts</span>
+                    <button class="btn-toxicity">⚒ Voir le punisher</button>
+                </div>
+            </div>
+
+            <!-- Section serveurs -->
+            <div class="section-block">
+                <h2 class="section-title">⚔ Serveurs</h2>
+
+                <div class="server-tabs">
+                    <button class="server-tab"><span class="dot ruby"></span> Ruby</button>
+                    <button class="server-tab"><span class="dot jade"></span> Jade</button>
+                    <button class="server-tab"><span class="dot mocha"></span> Mocha</button>
+                    <button class="server-tab"><span class="dot blue"></span> Blue</button>
+                    <button class="server-tab"><span class="dot white"></span> White</button>
+                    <button class="server-tab"><span class="dot black"></span> Black</button>
+                    <button class="server-tab"><span class="dot cyan"></span> Cyan</button>
+                    <button class="server-tab"><span class="dot lime"></span> Lime</button>
+                    <button class="server-tab active"><span class="dot coral"></span> Coral</button>
+                    <button class="server-tab"><span class="dot iris"></span> Iris</button>
+                    <button class="server-tab"><span class="dot nova"></span> Nova</button>
+                </div>
+
+                <div class="server-detail">
+                    <div class="detail-col">
+                        <span class="detail-label">DERNIÈRE CONNEXION</span>
+                        <strong>hier</strong>
+                    </div>
+                    <div class="detail-col">
+                        <span class="detail-label">TEMPS DE JEU</span>
+                        <strong>10j 13h</strong>
+                    </div>
+                    <div class="detail-col">
+                        <span class="detail-label">GRADE</span>
+                        <strong>Joueur</strong>
+                    </div>
+                    <div class="detail-col">
+                        <span class="detail-label">PAYS</span>
+                        <strong>Aucun</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Galerie + Forum -->
+            <div class="two-col">
+                <div class="section-block">
+                    <h2 class="section-title">🖼 Galerie <span class="count">(1)</span></h2>
+                    <div class="gallery-card">
+                        <div class="gallery-placeholder"></div>
+                    </div>
+                </div>
+
+                <div class="section-block">
+                    <h2 class="section-title">💬 Forum</h2>
+                    <a href="#" class="forum-card">
+                        <div>
+                            <strong>Candidature Guide - anilyseamisYT1</strong>
+                            <span>il y a 18 jours</span>
+                        </div>
+                        <span class="forum-arrow">↗</span>
+                    </a>
+                    <a href="#" class="forum-card">
+                        <div>
+                            <strong>• L'histoire de l'Indonésie Coral •</strong>
+                            <span>il y a 4 mois</span>
+                        </div>
+                        <span class="forum-arrow">↗</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="profile-actions" style="margin-top:32px;">
+                <a href="/profile" class="btn-outline">Chercher un autre profil</a>
+                <a href="/" class="btn-violet-solid">Retour à l'accueil</a>
+            </div>
+
         </section>
 
     </main>
 
-    <script type="module" src="../assets/js/profile.js?v=3"></script>
+    <script type="module" src="../assets/js/navbar.js?v=1"></script>
+    <script type="module" src="../assets/js/profile.js?v=4"></script>
 </body>
 </html>
