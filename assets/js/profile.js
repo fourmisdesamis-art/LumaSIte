@@ -1,12 +1,12 @@
 import {
     auth,
     db,
-    onAuthStateChanged,
     doc,
     getDoc,
     collection,
     getDocs
 } from '/assets/js/firebase-config.js';
+import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
 
 const params = new URLSearchParams(window.location.search);
 const pseudoFromQuery = params.get('user');
@@ -14,7 +14,6 @@ const pseudoFromQuery = params.get('user');
 const searchView = document.getElementById('searchView');
 const profileView = document.getElementById('profileView');
 
-// Formatage de date en français
 function formatDateFr(isoOrDate) {
     if (!isoOrDate) return '—';
     const d = new Date(isoOrDate);
@@ -44,7 +43,7 @@ if (!pseudoFromQuery && searchView) {
 
         try {
             const snap = await getDoc(doc(db, 'profiles', term));
-            if (snap.exists()) {
+            if (snap.exists() && !snap.data().private) {
                 renderResults([snap.data()]);
                 return;
             }
@@ -68,27 +67,32 @@ if (!pseudoFromQuery && searchView) {
         }
     });
 
-    function renderResults(list) {
+    async function renderResults(list) {
         if (!list.length) {
             resultBox.innerHTML = '<p class="search-empty">Aucun profil trouvé.</p>';
             return;
         }
-        resultBox.innerHTML = list
-            .map((p) => {
-                const avatar = p.activeSkin
-                    ? `<img src="${p.activeSkin}" alt="${p.pseudo}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">`
-                    : p.pseudo.charAt(0).toUpperCase();
-                return `
-                    <a class="result-item" href="/profile/?user=${encodeURIComponent(p.pseudo)}">
-                        <div class="result-avatar">${avatar}</div>
-                        <div class="result-info">
-                            <strong>${p.pseudo}</strong>
-                            <span>Voir le profil</span>
-                        </div>
-                    </a>
-                `;
-            })
-            .join('');
+
+        resultBox.innerHTML = '';
+        for (const p of list) {
+            let avatarHtml = p.pseudo.charAt(0).toUpperCase();
+            if (p.activeSkin) {
+                const headUrl = await extractHeadFromSkin(p.activeSkin);
+                avatarHtml = `<img src="${headUrl}" alt="${p.pseudo}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">`;
+            }
+
+            const a = document.createElement('a');
+            a.className = 'result-item';
+            a.href = `/profile/?user=${encodeURIComponent(p.pseudo)}`;
+            a.innerHTML = `
+                <div class="result-avatar">${avatarHtml}</div>
+                <div class="result-info">
+                    <strong>${p.pseudo}</strong>
+                    <span>Voir le profil</span>
+                </div>
+            `;
+            resultBox.appendChild(a);
+        }
     }
 }
 
@@ -127,7 +131,6 @@ if (pseudoFromQuery && profileView) {
                 (auth.currentUser.email === data.email ||
                     auth.currentUser.displayName?.toLowerCase() === (data.pseudo || '').toLowerCase());
 
-            // Profil privé ou désactivé
             if ((data.private || data.disabled) && !isOwner) {
                 nameEl.textContent = data.disabled ? 'Compte désactivé' : 'Profil privé';
                 memberSinceEl.textContent = '—';
@@ -136,16 +139,12 @@ if (pseudoFromQuery && profileView) {
                     : 'Ce profil est privé.';
                 bioEl.style.fontStyle = 'italic';
                 bioEl.style.color = '#64648c';
-                if (avatarBox) {
-                    avatarBox.innerHTML = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="#b5886b"/><rect x="0" y="0" width="8" height="2" fill="#2d2d2d"/><rect x="1" y="2" width="2" height="1" fill="#f5f5f5"/><rect x="5" y="2" width="2" height="1" fill="#f5f5f5"/><rect x="1" y="2" width="1" height="1" fill="#3b4ea3"/><rect x="5" y="2" width="1" height="1" fill="#3b4ea3"/><rect x="3" y="3" width="2" height="2" fill="#8b5e43"/><rect x="2" y="5" width="4" height="1" fill="#6b442e"/><rect x="2" y="6" width="4" height="2" fill="#3b4ea3"/></svg>';
-                }
                 return;
             }
 
             nameEl.textContent = data.pseudo || pseudoFromQuery;
             memberSinceEl.textContent = formatDateFr(data.createdAt);
 
-            // Description
             if (data.description && data.description.trim() !== '') {
                 bioEl.textContent = data.description;
                 bioEl.style.fontStyle = 'normal';
@@ -156,12 +155,12 @@ if (pseudoFromQuery && profileView) {
                 bioEl.style.color = '#64648c';
             }
 
-            // Avatar : skin importé si présent, sinon Steve par défaut (déjà dans le HTML)
+            // Tête du skin importé (découpée) à la place du Steve
             if (avatarBox && data.activeSkin) {
-                avatarBox.innerHTML = `<img src="${data.activeSkin}" alt="Skin de ${data.pseudo}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">`;
+                const headUrl = await extractHeadFromSkin(data.activeSkin);
+                avatarBox.innerHTML = `<img src="${headUrl}" alt="Tête de ${data.pseudo}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">`;
             }
 
-            // Email / UID visibles seulement par le propriétaire
             if (isOwner) {
                 emailEl.textContent = data.email || '—';
                 uidEl.textContent = auth.currentUser?.uid || '—';
@@ -170,7 +169,6 @@ if (pseudoFromQuery && profileView) {
                 uidEl.textContent = 'Privé';
             }
 
-            // Stats serveur Azur
             const azur = data.servers?.azur || {};
             azurPlaytimeEl.textContent = azur.playtime || '0h';
             azurLastSeenEl.textContent = azur.lastSeen || 'Jamais';
