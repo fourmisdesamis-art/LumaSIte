@@ -42,25 +42,31 @@ if (!pseudoFromQuery && searchView) {
         resultBox.innerHTML = '<p class="search-empty">Recherche...</p>';
 
         try {
+            // Cherche par ID
+            let found = [];
             const snap = await getDoc(doc(db, 'profiles', term));
-            if (snap.exists() && !snap.data().private) {
-                renderResults([snap.data()]);
-                return;
+            if (snap.exists()) {
+                const data = snap.data();
+                if (!data.private && !data.disabled) found.push(data);
             }
 
-            const allSnap = await getDocs(collection(db, 'profiles'));
-            const results = [];
-            allSnap.forEach((d) => {
-                const data = d.data();
-                if (
-                    data.pseudo &&
-                    data.pseudo.toLowerCase().includes(term) &&
-                    !data.private
-                ) {
-                    results.push(data);
-                }
-            });
-            renderResults(results);
+            // Sinon parcourt tous les profils
+            if (!found.length) {
+                const allSnap = await getDocs(collection(db, 'profiles'));
+                allSnap.forEach((d) => {
+                    const data = d.data();
+                    if (
+                        data.pseudo &&
+                        data.pseudo.toLowerCase().includes(term) &&
+                        !data.private &&
+                        !data.disabled
+                    ) {
+                        found.push(data);
+                    }
+                });
+            }
+
+            await renderResults(found);
         } catch (err) {
             console.error(err);
             resultBox.innerHTML = '<p class="search-empty">Erreur lors de la recherche.</p>';
@@ -115,13 +121,26 @@ if (pseudoFromQuery && profileView) {
 
     async function loadProfile() {
         try {
-            const snap = await getDoc(doc(db, 'profiles', pseudoFromQuery.toLowerCase()));
+            const idToUse = pseudoFromQuery.trim().toLowerCase();
+            let snap = await getDoc(doc(db, 'profiles', idToUse));
+
+            // Si pas trouvé par ID, essaie par correspondance pseudo (au cas où la casse diffère)
+            if (!snap.exists()) {
+                const allSnap = await getDocs(collection(db, 'profiles'));
+                allSnap.forEach((d) => {
+                    const data = d.data();
+                    if (data.pseudo && data.pseudo.toLowerCase() === idToUse) {
+                        snap = { exists: () => true, data: () => data, id: d.id };
+                    }
+                });
+            }
 
             if (!snap.exists()) {
                 nameEl.textContent = pseudoFromQuery;
                 memberSinceEl.textContent = '—';
                 bioEl.textContent = 'Profil introuvable';
                 bioEl.style.fontStyle = 'italic';
+                bioEl.style.color = '#64648c';
                 return;
             }
 
@@ -155,7 +174,6 @@ if (pseudoFromQuery && profileView) {
                 bioEl.style.color = '#64648c';
             }
 
-            // Tête du skin importé (découpée) à la place du Steve
             if (avatarBox && data.activeSkin) {
                 const headUrl = await extractHeadFromSkin(data.activeSkin);
                 avatarBox.innerHTML = `<img src="${headUrl}" alt="Tête de ${data.pseudo}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">`;
