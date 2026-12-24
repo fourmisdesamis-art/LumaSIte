@@ -18,7 +18,7 @@ const isSanctionsPage = path.includes('/settings/sanctions');
 const isReferralPage = path.includes('/settings/sponsorships');
 
 // ===== SKINS VIA IMGBB (GRATUIT) =====
-const IMGBB_API_KEY = "TON_API_KEY_IMGBB"; // ← crée un compte gratuit sur imgbb.com
+const IMGBB_API_KEY = "24caa6941630a33005bf7375722ad310"; // ← crée un compte gratuit sur imgbb.com
 
 async function uploadSkinToImgBB(file) {
     const formData = new FormData();
