@@ -4,11 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Paramètres — Parrainage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/settings.css">
 </head>
 <body>
+
+    <div class="bg-image"></div>
+    <div class="bg-shapes" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+    </div>
+
     <div id="navbar-placeholder"></div>
 
     <main class="settings-page">
@@ -23,12 +32,16 @@
                 <a class="settings-tab" href="/settings/skins/">Skins</a>
                 <a class="settings-tab" href="/settings/sanctions/">Sanctions</a>
                 <a class="settings-tab active" href="/settings/sponsorships/">Parrainage</a>
+                <a class="settings-tab danger" href="/settings/privacy-zone/">Zone Dangereuse</a>
             </aside>
 
             <section class="settings-content">
                 <div class="settings-panel active">
                     <h2>Parrainage</h2>
-                    <p class="panel-desc">Partage ton lien. Quand un joueur crée un compte avec ton lien, tu gagnes des récompenses en jeu.</p>
+                    <p class="panel-desc">
+                        Partage ton lien. Quand un joueur crée un compte avec ton lien, tu gagnes des récompenses en jeu
+                        (argent, objets, cartes cadeaux...) et il apparaît ci-dessous.
+                    </p>
 
                     <div class="referral-box">
                         <label>Ton lien de parrainage</label>
@@ -38,8 +51,18 @@
                         </div>
 
                         <div class="referral-stats">
-                            <div class="ref-stat"><span>Filleuls inscrits</span><strong id="referralCount">0</strong></div>
-                            <div class="ref-stat"><span>Récompenses gagnées</span><strong id="referralRewards">0</strong></div>
+                            <div class="ref-stat">
+                                <span>Filleuls inscrits</span>
+                                <strong id="referralCount">0</strong>
+                            </div>
+                            <div class="ref-stat">
+                                <span>Récompenses gagnées</span>
+                                <strong id="referralRewards">0</strong>
+                            </div>
+                        </div>
+
+                        <div class="referral-list" id="referralList">
+                            <p class="search-empty">Chargement des filleuls...</p>
                         </div>
                     </div>
                 </div>
@@ -47,7 +70,7 @@
         </div>
     </main>
 
-    <script type="module" src="/assets/js/navbar.js?v=3"></script>
-    <script type="module" src="/assets/js/settings.js?v=3"></script>
+    <script type="module" src="/assets/js/navbar.js?v=5"></script>
+    <script type="module" src="/assets/js/settings.js?v=5"></script>
 </body>
 </html>
