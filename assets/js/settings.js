@@ -241,4 +241,77 @@ onAuthStateChanged(auth, async (user) => {
                 `;
                 listEl.appendChild(a);
             }
-       
+        }
+
+        renderReferralUsers();
+    }
+
+    // ===== ZONE DANGEREUSE =====
+    if (isPrivacyZonePage) {
+        const disableBtn = document.getElementById('toggleDisableBtn');
+        const disableMsg = document.getElementById('disableMsg');
+        const scheduleDeleteBtn = document.getElementById('scheduleDeleteBtn');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const scheduleMsg = document.getElementById('scheduleMsg');
+        const deleteNowBtn = document.getElementById('deleteNowBtn');
+        const deleteNowMsg = document.getElementById('deleteNowMsg');
+
+        const isDisabled = !!data.disabled;
+        const deletionScheduledAt = data.deletionScheduledAt || null;
+
+        if (disableBtn) {
+            disableBtn.textContent = isDisabled ? 'Réactiver mon compte' : 'Désactiver mon compte';
+            disableBtn.addEventListener('click', async () => {
+                const newState = !isDisabled;
+                await updateDoc(doc(db, 'profiles', profileDocId), { disabled: newState });
+                disableMsg.textContent = newState ? 'Compte désactivé.' : 'Compte réactivé.';
+                disableMsg.style.color = newState ? '#dc2626' : '#16a34a';
+                disableBtn.textContent = newState ? 'Réactiver mon compte' : 'Désactiver mon compte';
+            });
+        }
+
+        if (deletionScheduledAt) {
+            scheduleMsg.textContent = `Suppression programmée le ${new Date(deletionScheduledAt).toLocaleDateString('fr-FR')}.`;
+            scheduleMsg.style.color = '#dc2626';
+            cancelDeleteBtn.style.display = 'inline-flex';
+            scheduleDeleteBtn.style.display = 'none';
+        }
+
+        if (scheduleDeleteBtn) {
+            scheduleDeleteBtn.addEventListener('click', async () => {
+                const deleteAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+                await updateDoc(doc(db, 'profiles', profileDocId), { deletionScheduledAt: deleteAt });
+                scheduleMsg.textContent = `Suppression programmée le ${new Date(deleteAt).toLocaleDateString('fr-FR')}.`;
+                scheduleMsg.style.color = '#dc2626';
+                scheduleDeleteBtn.style.display = 'none';
+                cancelDeleteBtn.style.display = 'inline-flex';
+            });
+        }
+
+        if (cancelDeleteBtn) {
+            cancelDeleteBtn.addEventListener('click', async () => {
+                await updateDoc(doc(db, 'profiles', profileDocId), { deletionScheduledAt: null });
+                scheduleMsg.textContent = 'Suppression annulée.';
+                scheduleMsg.style.color = '#16a34a';
+                cancelDeleteBtn.style.display = 'none';
+                scheduleDeleteBtn.style.display = 'inline-flex';
+            });
+        }
+
+        if (deleteNowBtn) {
+            deleteNowBtn.addEventListener('click', async () => {
+                const confirmed = confirm('Supprimer définitivement ton compte ? Cette action est irréversible.');
+                if (!confirmed) return;
+                try {
+                    await deleteDoc(doc(db, 'profiles', profileDocId));
+                    await deleteUser(currentUser);
+                    window.location.href = '/';
+                } catch (err) {
+                    console.error(err);
+                    deleteNowMsg.textContent = 'Erreur lors de la suppression.';
+                    deleteNowMsg.style.color = '#dc2626';
+                }
+            });
+        }
+    }
+});
