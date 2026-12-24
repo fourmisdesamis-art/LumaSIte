@@ -1,0 +1,199 @@
+import {
+    auth,
+    db,
+    onAuthStateChanged,
+    doc,
+    getDoc,
+    updateDoc
+} from './firebase-config.js';
+
+let currentUser = null;
+let profileDocId = null;
+
+// Détecte quelle page on est
+const path = window.location.pathname;
+const isProfilePage = path.includes('/settings/profile');
+const isSkinsPage = path.includes('/settings/skins');
+const isSanctionsPage = path.includes('/settings/sanctions');
+const isReferralPage = path.includes('/settings/sponsorships');
+
+// ===== SKINS VIA IMGBB (GRATUIT) =====
+const IMGBB_API_KEY = "TON_API_KEY_IMGBB"; // ← crée un compte gratuit sur imgbb.com
+
+async function uploadSkinToImgBB(file) {
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        method: 'POST',
+        body: formData
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error('Upload ImgBB échoué');
+    return json.data.url;
+}
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+        window.location.href = '/login/';
+        return;
+    }
+    currentUser = user;
+    const pseudo = user.displayName || user.email.split('@')[0];
+    profileDocId = pseudo.toLowerCase();
+
+    const snap = await getDoc(doc(db, 'profiles', profileDocId));
+    const data = snap.exists() ? snap.data() : {};
+
+    // ===== PROFIL =====
+    if (isProfilePage) {
+        const descInput = document.getElementById('descInput');
+        const descCount = document.getElementById('descCount');
+        if (descInput) {
+            descInput.value = data.description || '';
+            descCount.textContent = descInput.value.length;
+            descInput.addEventListener('input', () => {
+                descCount.textContent = descInput.value.length;
+            });
+        }
+        const privateToggle = document.getElementById('privateToggle');
+        if (privateToggle) privateToggle.checked = !!data.private;
+
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        if (saveProfileBtn) {
+            saveProfileBtn.addEventListener('click', async () => {
+                const desc = descInput.value.trim().slice(0, 150);
+                const msg = document.getElementById('profileSaveMsg');
+                await updateDoc(doc(db, 'profiles', profileDocId), { description: desc });
+                msg.textContent = 'Description enregistrée.';
+                msg.style.color = '#16a34a';
+            });
+        }
+
+        const savePrivacyBtn = document.getElementById('savePrivacyBtn');
+        if (savePrivacyBtn) {
+            savePrivacyBtn.addEventListener('click', async () => {
+                const isPrivate = privateToggle.checked;
+                const msg = document.getElementById('privacySaveMsg');
+                await updateDoc(doc(db, 'profiles', profileDocId), { private: isPrivate });
+                msg.textContent = 'Confidentialité enregistrée.';
+                msg.style.color = '#16a34a';
+            });
+        }
+    }
+
+    // ===== SKINS =====
+    if (isSkinsPage) {
+        const skinsGrid = document.getElementById('skinsGrid');
+        const skinFileInput = document.getElementById('skinFileInput');
+        const skinSaveMsg = document.getElementById('skinSaveMsg');
+        let currentSkins = data.skins || [];
+        let currentActiveSkin = data.activeSkin || null;
+        let pendingSlot = null;
+
+        function renderSkins() {
+            skinsGrid.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const skin = currentSkins[i];
+                const card = document.createElement('div');
+                card.className = 'skin-card' + (skin && skin.url === currentActiveSkin ? ' active-skin' : '');
+
+                if (skin) {
+                    card.innerHTML = `
+                        ${skin.url === currentActiveSkin ? '<span class="skin-active-badge">Actif</span>' : ''}
+                        <div class="skin-preview"><img src="${skin.url}" alt="Skin"></div>
+                        <div class="skin-actions">
+                            <button class="skin-btn choose" data-url="${skin.url}" type="button">Choisir</button>
+                            <button class="skin-btn delete" data-id="${skin.id}" type="button">Suppr.</button>
+                        </div>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="skin-preview skin-empty" data-slot="${i}">+ Importer<br>skin ${i + 1}</div>
+                    `;
+                }
+                skinsGrid.appendChild(card);
+            }
+
+            skinsGrid.querySelectorAll('.skin-empty').forEach((el) => {
+                el.addEventListener('click', () => {
+                    pendingSlot = Number(el.dataset.slot);
+                    skinFileInput.click();
+                });
+            });
+
+            skinsGrid.querySelectorAll('.skin-btn.choose').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    currentActiveSkin = btn.dataset.url;
+                    await updateDoc(doc(db, 'profiles', profileDocId), { activeSkin: currentActiveSkin });
+                    renderSkins();
+                });
+            });
+
+            skinsGrid.querySelectorAll('.skin-btn.delete').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    currentSkins = currentSkins.filter((s) => s.id !== btn.dataset.id);
+                    if (currentActiveSkin === btn.dataset.url) currentActiveSkin = null;
+                    await updateDoc(doc(db, 'profiles', profileDocId), {
+                        skins: currentSkins,
+                        activeSkin: currentActiveSkin
+                    });
+                    renderSkins();
+                });
+            });
+        }
+
+        skinFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            skinFileInput.value = '';
+            if (!file || pendingSlot === null) return;
+            if (file.type !== 'image/png') {
+                skinSaveMsg.textContent = 'Le skin doit être un PNG.';
+                skinSaveMsg.style.color = '#dc2626';
+                return;
+            }
+            try {
+                const url = await uploadSkinToImgBB(file);
+                currentSkins[pendingSlot] = { id: Date.now().toString(), url };
+                if (!currentActiveSkin) currentActiveSkin = url;
+                await updateDoc(doc(db, 'profiles', profileDocId), {
+                    skins: currentSkins,
+                    activeSkin: currentActiveSkin
+                });
+                renderSkins();
+                skinSaveMsg.textContent = 'Skin importé.';
+                skinSaveMsg.style.color = '#16a34a';
+            } catch (err) {
+                console.error(err);
+                skinSaveMsg.textContent = 'Erreur upload.';
+                skinSaveMsg.style.color = '#dc2626';
+            }
+        });
+
+        renderSkins();
+    }
+
+    // ===== SANCTIONS =====
+    if (isSanctionsPage) {
+        document.getElementById('sanctionWarns').textContent = data.sanctions?.warns || 0;
+        document.getElementById('sanctionBans').textContent = data.sanctions?.bans || 0;
+        document.getElementById('sanctionStatus').textContent =
+            (data.sanctions?.bans || 0) > 0 ? 'Banni' : 'Aucune sanction';
+    }
+
+    // ===== PARRAINAGE =====
+    if (isReferralPage) {
+        const refCode = data.referralCode || profileDocId;
+        document.getElementById('referralLink').value = `${window.location.origin}/login/?ref=${encodeURIComponent(refCode)}`;
+        document.getElementById('referralCount').textContent = data.referralCount || 0;
+        document.getElementById('referralRewards').textContent = data.referralRewards || 0;
+
+        document.getElementById('copyReferralBtn').addEventListener('click', async () => {
+            const input = document.getElementById('referralLink');
+            await navigator.clipboard.writeText(input.value);
+            document.getElementById('copyReferralBtn').textContent = 'Copié !';
+            setTimeout(() => {
+                document.getElementById('copyReferralBtn').textContent = 'Copier';
+            }, 1800);
+        });
+    }
+});
