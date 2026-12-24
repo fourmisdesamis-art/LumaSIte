@@ -4,6 +4,7 @@ import {
     onAuthStateChanged,
     doc,
     getDoc,
+    setDoc,
     updateDoc,
     deleteDoc,
     deleteUser
@@ -34,11 +35,40 @@ async function uploadSkinToImgBB(file) {
     return json.data.url;
 }
 
+// Met à jour le profil, ou le crée s'il n'existe pas encore dans Firestore
+async function saveProfileData(dataToSave) {
+    const ref = doc(db, 'profiles', profileDocId);
+    const snap = await getDoc(ref);
+
+    if (snap.exists()) {
+        await updateDoc(ref, dataToSave);
+    } else {
+        const pseudo = currentUser.displayName || currentUser.email.split('@')[0];
+        await setDoc(ref, {
+            pseudo: pseudo,
+            email: currentUser.email,
+            description: '',
+            createdAt: new Date().toISOString(),
+            lastLoginAt: new Date().toISOString(),
+            private: false,
+            disabled: false,
+            skins: [],
+            activeSkin: null,
+            referralCode: profileDocId,
+            referralCount: 0,
+            referralRewards: 0,
+            referralUsers: [],
+            ...dataToSave
+        }, { merge: true });
+    }
+}
+
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
         window.location.href = '/login/';
         return;
     }
+
     currentUser = user;
     const pseudo = user.displayName || user.email.split('@')[0];
     profileDocId = pseudo.toLowerCase();
@@ -50,6 +80,7 @@ onAuthStateChanged(auth, async (user) => {
     if (isProfilePage) {
         const descInput = document.getElementById('descInput');
         const descCount = document.getElementById('descCount');
+
         if (descInput) {
             descInput.value = data.description || '';
             descCount.textContent = descInput.value.length;
@@ -66,9 +97,15 @@ onAuthStateChanged(auth, async (user) => {
             saveProfileBtn.addEventListener('click', async () => {
                 const desc = descInput.value.trim().slice(0, 150);
                 const msg = document.getElementById('profileSaveMsg');
-                await updateDoc(doc(db, 'profiles', profileDocId), { description: desc });
-                msg.textContent = 'Description enregistrée.';
-                msg.style.color = '#16a34a';
+                try {
+                    await saveProfileData({ description: desc });
+                    msg.textContent = 'Description enregistrée.';
+                    msg.style.color = '#16a34a';
+                } catch (err) {
+                    console.error(err);
+                    msg.textContent = 'Erreur lors de l’enregistrement.';
+                    msg.style.color = '#dc2626';
+                }
             });
         }
 
@@ -77,9 +114,15 @@ onAuthStateChanged(auth, async (user) => {
             savePrivacyBtn.addEventListener('click', async () => {
                 const isPrivate = privateToggle.checked;
                 const msg = document.getElementById('privacySaveMsg');
-                await updateDoc(doc(db, 'profiles', profileDocId), { private: isPrivate });
-                msg.textContent = 'Confidentialité enregistrée.';
-                msg.style.color = '#16a34a';
+                try {
+                    await saveProfileData({ private: isPrivate });
+                    msg.textContent = 'Confidentialité enregistrée.';
+                    msg.style.color = '#16a34a';
+                } catch (err) {
+                    console.error(err);
+                    msg.textContent = 'Erreur lors de l’enregistrement.';
+                    msg.style.color = '#dc2626';
+                }
             });
         }
     }
@@ -89,6 +132,7 @@ onAuthStateChanged(auth, async (user) => {
         const skinsGrid = document.getElementById('skinsGrid');
         const skinFileInput = document.getElementById('skinFileInput');
         const skinSaveMsg = document.getElementById('skinSaveMsg');
+
         let currentSkins = data.skins || [];
         let currentActiveSkin = data.activeSkin || null;
         let pendingSlot = null;
@@ -118,7 +162,7 @@ onAuthStateChanged(auth, async (user) => {
                 skinsGrid.appendChild(card);
             }
 
-            // Créer les visionneuses 3D complètes
+            // Visionneuses 3D complètes
             skinsGrid.querySelectorAll('.skin-viewer-3d').forEach((viewer) => {
                 createSkinViewer3D(viewer, viewer.dataset.url);
             });
@@ -133,8 +177,14 @@ onAuthStateChanged(auth, async (user) => {
             skinsGrid.querySelectorAll('.skin-btn.choose').forEach((btn) => {
                 btn.addEventListener('click', async () => {
                     currentActiveSkin = btn.dataset.url;
-                    await updateDoc(doc(db, 'profiles', profileDocId), { activeSkin: currentActiveSkin });
-                    renderSkins();
+                    try {
+                        await saveProfileData({ activeSkin: currentActiveSkin });
+                        renderSkins();
+                    } catch (err) {
+                        console.error(err);
+                        skinSaveMsg.textContent = 'Erreur lors de la sélection.';
+                        skinSaveMsg.style.color = '#dc2626';
+                    }
                 });
             });
 
@@ -143,11 +193,18 @@ onAuthStateChanged(auth, async (user) => {
                     const removed = currentSkins.find((s) => s.id === btn.dataset.id);
                     currentSkins = currentSkins.filter((s) => s.id !== btn.dataset.id);
                     if (currentActiveSkin === removed?.url) currentActiveSkin = null;
-                    await updateDoc(doc(db, 'profiles', profileDocId), {
-                        skins: currentSkins,
-                        activeSkin: currentActiveSkin
-                    });
-                    renderSkins();
+
+                    try {
+                        await saveProfileData({
+                            skins: currentSkins,
+                            activeSkin: currentActiveSkin
+                        });
+                        renderSkins();
+                    } catch (err) {
+                        console.error(err);
+                        skinSaveMsg.textContent = 'Erreur lors de la suppression.';
+                        skinSaveMsg.style.color = '#dc2626';
+                    }
                 });
             });
         }
@@ -156,24 +213,31 @@ onAuthStateChanged(auth, async (user) => {
             const file = e.target.files[0];
             skinFileInput.value = '';
             if (!file || pendingSlot === null) return;
+
             if (file.type !== 'image/png') {
                 skinSaveMsg.textContent = 'Le skin doit être un PNG.';
                 skinSaveMsg.style.color = '#dc2626';
                 return;
             }
+
             try {
+                skinSaveMsg.textContent = 'Upload en cours...';
+                skinSaveMsg.style.color = '#64648c';
+
                 const url = await uploadSkinToImgBB(file);
                 currentSkins[pendingSlot] = { id: Date.now().toString(), url };
                 if (!currentActiveSkin) currentActiveSkin = url;
-                await updateDoc(doc(db, 'profiles', profileDocId), {
+
+                await saveProfileData({
                     skins: currentSkins,
                     activeSkin: currentActiveSkin
                 });
+
                 renderSkins();
                 skinSaveMsg.textContent = 'Skin importé.';
                 skinSaveMsg.style.color = '#16a34a';
             } catch (err) {
-                console.error(err);
+                console.error('Erreur upload skin:', err);
                 skinSaveMsg.textContent = 'Erreur upload.';
                 skinSaveMsg.style.color = '#dc2626';
             }
@@ -216,6 +280,7 @@ onAuthStateChanged(auth, async (user) => {
                 return;
             }
             listEl.innerHTML = '';
+
             for (const u of users) {
                 let avatarHtml = u.pseudo.charAt(0).toUpperCase();
                 try {
@@ -263,10 +328,16 @@ onAuthStateChanged(auth, async (user) => {
             disableBtn.textContent = isDisabled ? 'Réactiver mon compte' : 'Désactiver mon compte';
             disableBtn.addEventListener('click', async () => {
                 const newState = !isDisabled;
-                await updateDoc(doc(db, 'profiles', profileDocId), { disabled: newState });
-                disableMsg.textContent = newState ? 'Compte désactivé.' : 'Compte réactivé.';
-                disableMsg.style.color = newState ? '#dc2626' : '#16a34a';
-                disableBtn.textContent = newState ? 'Réactiver mon compte' : 'Désactiver mon compte';
+                try {
+                    await saveProfileData({ disabled: newState });
+                    disableMsg.textContent = newState ? 'Compte désactivé.' : 'Compte réactivé.';
+                    disableMsg.style.color = newState ? '#dc2626' : '#16a34a';
+                    disableBtn.textContent = newState ? 'Réactiver mon compte' : 'Désactiver mon compte';
+                } catch (err) {
+                    console.error(err);
+                    disableMsg.textContent = 'Erreur lors de la modification.';
+                    disableMsg.style.color = '#dc2626';
+                }
             });
         }
 
@@ -280,21 +351,33 @@ onAuthStateChanged(auth, async (user) => {
         if (scheduleDeleteBtn) {
             scheduleDeleteBtn.addEventListener('click', async () => {
                 const deleteAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-                await updateDoc(doc(db, 'profiles', profileDocId), { deletionScheduledAt: deleteAt });
-                scheduleMsg.textContent = `Suppression programmée le ${new Date(deleteAt).toLocaleDateString('fr-FR')}.`;
-                scheduleMsg.style.color = '#dc2626';
-                scheduleDeleteBtn.style.display = 'none';
-                cancelDeleteBtn.style.display = 'inline-flex';
+                try {
+                    await saveProfileData({ deletionScheduledAt: deleteAt });
+                    scheduleMsg.textContent = `Suppression programmée le ${new Date(deleteAt).toLocaleDateString('fr-FR')}.`;
+                    scheduleMsg.style.color = '#dc2626';
+                    scheduleDeleteBtn.style.display = 'none';
+                    cancelDeleteBtn.style.display = 'inline-flex';
+                } catch (err) {
+                    console.error(err);
+                    scheduleMsg.textContent = 'Erreur lors de la programmation.';
+                    scheduleMsg.style.color = '#dc2626';
+                }
             });
         }
 
         if (cancelDeleteBtn) {
             cancelDeleteBtn.addEventListener('click', async () => {
-                await updateDoc(doc(db, 'profiles', profileDocId), { deletionScheduledAt: null });
-                scheduleMsg.textContent = 'Suppression annulée.';
-                scheduleMsg.style.color = '#16a34a';
-                cancelDeleteBtn.style.display = 'none';
-                scheduleDeleteBtn.style.display = 'inline-flex';
+                try {
+                    await saveProfileData({ deletionScheduledAt: null });
+                    scheduleMsg.textContent = 'Suppression annulée.';
+                    scheduleMsg.style.color = '#16a34a';
+                    cancelDeleteBtn.style.display = 'none';
+                    scheduleDeleteBtn.style.display = 'inline-flex';
+                } catch (err) {
+                    console.error(err);
+                    scheduleMsg.textContent = 'Erreur lors de l’annulation.';
+                    scheduleMsg.style.color = '#dc2626';
+                }
             });
         }
 
@@ -302,6 +385,7 @@ onAuthStateChanged(auth, async (user) => {
             deleteNowBtn.addEventListener('click', async () => {
                 const confirmed = confirm('Supprimer définitivement ton compte ? Cette action est irréversible.');
                 if (!confirmed) return;
+
                 try {
                     await deleteDoc(doc(db, 'profiles', profileDocId));
                     await deleteUser(currentUser);
