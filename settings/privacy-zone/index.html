@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramètres — Zone Dangereuse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/settings.css">
+</head>
+<body>
+    <div class="bg-image"></div>
+    <div class="bg-shapes" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+    </div>
+    <div id="navbar-placeholder"></div>
+
+    <main class="settings-page">
+        <div class="settings-header">
+            <span class="profile-badge">Mon compte</span>
+            <h1>Paramètres</h1>
+        </div>
+
+        <div class="settings-layout">
+            <aside class="settings-tabs">
+                <a class="settings-tab" href="/settings/profile/">Profil</a>
+                <a class="settings-tab" href="/settings/skins/">Skins</a>
+                <a class="settings-tab" href="/settings/sanctions/">Sanctions</a>
+                <a class="settings-tab" href="/settings/sponsorships/">Parrainage</a>
+                <a class="settings-tab active danger" href="/settings/privacy-zone/">Zone Dangereuse</a>
+            </aside>
+
+            <section class="settings-content">
+                <div class="settings-panel active">
+                    <h2>Zone Dangereuse</h2>
+                    <p class="panel-desc">Ces actions sont sensibles. Lis bien chaque option avant de continuer.</p>
+
+                    <!-- Désactivation / Réactivation -->
+                    <div class="danger-card">
+                        <h3>Désactiver mon compte</h3>
+                        <p>Ton profil sera masqué aux autres joueurs jusqu'à réactivation. Tes données restent conservées.</p>
+                        <button class="btn-outline" id="toggleDisableBtn" type="button">Désactiver mon compte</button>
+                        <p class="save-msg" id="disableMsg"></p>
+                    </div>
+
+                    <!-- Suppression différée 30 jours -->
+                    <div class="danger-card">
+                        <h3>Supprimer mon compte (délai de 30 jours)</h3>
+                        <p>Ton compte sera programmé pour suppression dans <strong>30 jours</strong>. Tu peux annuler à tout moment avant la fin du délai.</p>
+                        <button class="btn-outline danger" id="scheduleDeleteBtn" type="button">Programmer la suppression</button>
+                        <button class="btn-outline" id="cancelDeleteBtn" type="button" style="display:none;">Annuler la suppression</button>
+                        <p class="save-msg" id="scheduleMsg"></p>
+                    </div>
+
+                    <!-- Suppression immédiate -->
+                    <div class="danger-card danger-red">
+                        <h3>Supprimer mon compte immédiatement</h3>
+                        <p>Cette action est <strong>irréversible</strong>. Toutes tes données seront supprimées immédiatement sans délai de rétractation.</p>
+                        <button class="btn-danger-solid" id="deleteNowBtn" type="button">Supprimer définitivement</button>
+                        <p class="save-msg" id="deleteNowMsg"></p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script type="module" src="/assets/js/navbar.js?v=5"></script>
+    <script type="module" src="/assets/js/settings.js?v=5"></script>
+</body>
+</html>
