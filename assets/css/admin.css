@@ -1,9 +1,21 @@
-body.admin-body {
-    background: #f5f7fc;
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+* {
     margin: 0;
-    overflow-x: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
+body.admin-body {
+    background: #f5f7fc;
+    color: #0f172a;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ===== ÉCRAN 403 ===== */
 .admin-403 {
     min-height: 100vh;
     display: flex;
@@ -12,25 +24,27 @@ body.admin-body {
     justify-content: center;
     text-align: center;
     padding: 40px 20px;
-    background: #f5f7fc;
+    background: radial-gradient(circle at 50% 0%, #e8f0ff, #f5f7fc 55%);
 }
 
 .admin-403-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
     background: #fee2e2;
+    border: 1px solid #fecaca;
     color: #dc2626;
     font-weight: 900;
-    font-size: 1.5rem;
+    font-size: 1.6rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 24px rgba(220, 38, 38, 0.12);
 }
 
 .admin-403-kicker {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 800;
     letter-spacing: 1.4px;
     color: #64748b;
@@ -38,29 +52,32 @@ body.admin-body {
 }
 
 .admin-403 h1 {
-    max-width: 560px;
-    font-size: 1.6rem;
+    max-width: 600px;
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
     font-weight: 800;
     color: #0f172a;
     line-height: 1.3;
-    margin-bottom: 12px;
+    letter-spacing: -0.6px;
+    margin-bottom: 14px;
 }
 
 .admin-403 p {
-    max-width: 480px;
-    font-size: 0.9rem;
+    max-width: 500px;
+    font-size: 0.92rem;
     color: #475569;
-    line-height: 1.6;
-    margin-bottom: 12px;
+    line-height: 1.65;
+    margin-bottom: 16px;
 }
 
 .admin-403 code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.78rem;
-    color: #64748b;
-    background: #eef2f8;
-    padding: 4px 10px;
-    border-radius: 6px;
-    margin-bottom: 22px;
+    color: #475569;
+    background: #e9eef8;
+    border: 1px solid #d8e2f2;
+    padding: 5px 12px;
+    border-radius: 8px;
+    margin-bottom: 24px;
 }
 
 .admin-403-actions {
@@ -70,11 +87,34 @@ body.admin-body {
     justify-content: center;
 }
 
+.btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1px solid #d6e0f0;
+    background: #fff;
+    color: #0f172a;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.btn-outline:hover {
+    border-color: #93c5fd;
+    background: #f8fbff;
+}
+
 .btn-dark-solid {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 40px;
+    height: 42px;
     padding: 0 18px;
     border-radius: 10px;
     background: #0f172a;
@@ -82,13 +122,22 @@ body.admin-body {
     font-size: 0.84rem;
     font-weight: 700;
     text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
 }
 
+.btn-dark-solid:hover {
+    background: #1e293b;
+}
+
+/* ===== SHELL ADMIN ===== */
 .admin-shell {
     display: flex;
     min-height: 100vh;
 }
 
+/* Sidebar */
 .admin-sidebar {
     width: 250px;
     background: #fff;
@@ -243,6 +292,7 @@ body.admin-body {
     text-overflow: ellipsis;
 }
 
+/* Main */
 .admin-main {
     flex: 1;
     margin-left: 250px;
