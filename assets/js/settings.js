@@ -19,7 +19,7 @@ const isSanctionsPage = path.includes('/settings/sanctions');
 const isReferralPage = path.includes('/settings/sponsorships');
 const isPrivacyZonePage = path.includes('/settings/privacy-zone');
 
-const IMGBB_API_KEY ="24caa6941630a33005bf7375722ad310";
+const IMGBB_API_KEY = "24caa6941630a33005bf7375722ad310";
 
 async function uploadSkinToImgBB(file) {
     const formData = new FormData();
