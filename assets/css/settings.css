@@ -29,7 +29,6 @@
     align-items: start;
 }
 
-/* Menu latéral */
 .settings-tabs {
     display: flex;
     flex-direction: column;
@@ -65,7 +64,16 @@
     color: #7c5cff;
 }
 
-/* Panneaux */
+.settings-tab.danger:hover {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.settings-tab.danger.active {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
 .settings-content {
     background: #fff;
     border: 1px solid #ececf5;
@@ -305,6 +313,31 @@
     text-transform: uppercase;
 }
 
+/* Aperçu 3D complet */
+.skin-viewer-3d {
+    width: 100%;
+    height: 230px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 50% 35%, #f6f4ff, #e6e4f5);
+    margin-top: 8px;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.skin-viewer-3d:active {
+    cursor: grabbing;
+}
+
+.skin-viewer-3d canvas {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+}
+
 /* Sanctions & parrainage */
 .sanctions-box {
     background: #fbfbff;
@@ -385,59 +418,66 @@
     color: #1e1b2e;
 }
 
-.save-msg {
-    margin-top: 12px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    min-height: 18px;
+/* Liste des filleuls */
+.referral-list {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.btn-violet-solid {
-    display: inline-flex;
+.referral-item {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    height: 42px;
-    padding: 0 22px;
-    border-radius: 999px;
-    background: #7c5cff;
-    color: #fff;
-    font-size: 0.88rem;
-    font-weight: 700;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 8px 20px rgba(124, 92, 255, 0.28);
-}
-
-.btn-outline {
-    border: 1px solid #e4e4f2;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid #ececf5;
+    border-radius: 14px;
     background: #fff;
-    cursor: pointer;
-    height: 42px;
-    padding: 0 18px;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 0.85rem;
+    text-decoration: none;
     color: #1e1b2e;
 }
 
-@media (max-width: 900px) {
-    .settings-layout { grid-template-columns: 1fr; }
-    .settings-tabs { flex-direction: row; flex-wrap: wrap; }
-    .skins-grid { grid-template-columns: 1fr; }
+.referral-item:hover {
+    border-color: #c4b5fd;
 }
 
-/* ===== ZONE DANGEREUSE ===== */
-.settings-tab.danger:hover {
-    background: #fef2f2;
-    color: #dc2626;
+.referral-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #b5886b;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #fff;
 }
 
-.settings-tab.danger.active {
-    background: #fee2e2;
-    color: #dc2626;
+.referral-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
 }
 
+.referral-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.referral-info strong {
+    font-size: 0.9rem;
+}
+
+.referral-info span {
+    font-size: 0.76rem;
+    color: #8b8ba7;
+}
+
+/* Zone dangereuse */
 .danger-card {
     border: 1px solid #ececf5;
     border-radius: 18px;
@@ -485,82 +525,44 @@
     background: #b91c1c;
 }
 
-/* ===== APERÇU 3D SKIN ===== */
-.skin-viewer-3d {
-    width: 100%;
-    height: 160px;
-    border-radius: 12px;
-    background: radial-gradient(circle at 50% 30%, #f1edff, #e8e6f7);
-    margin-top: 8px;
-    cursor: grab;
-    display: flex;
+.save-msg {
+    margin-top: 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    min-height: 18px;
+}
+
+.btn-violet-solid {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    position: relative;
-}
-
-.skin-viewer-3d:active {
-    cursor: grabbing;
-}
-
-.skin-viewer-3d canvas {
-    width: 100% !important;
-    height: 100% !important;
-    display: block;
-}
-
-/* ===== LISTE DES FILLEULS ===== */
-.referral-list {
-    margin-top: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.referral-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    border: 1px solid #ececf5;
-    border-radius: 14px;
-    background: #fff;
+    height: 42px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: #7c5cff;
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 700;
     text-decoration: none;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(124, 92, 255, 0.28);
+}
+
+.btn-outline {
+    border: 1px solid #e4e4f2;
+    background: #fff;
+    cursor: pointer;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
     color: #1e1b2e;
 }
 
-.referral-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #b5886b;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    color: #fff;
-}
-
-.referral-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    image-rendering: pixelated;
-}
-
-.referral-info {
-    display: flex;
-    flex-direction: column;
-}
-
-.referral-info strong {
-    font-size: 0.9rem;
-}
-
-.referral-info span {
-    font-size: 0.76rem;
-    color: #8b8ba7;
+@media (max-width: 900px) {
+    .settings-layout { grid-template-columns: 1fr; }
+    .settings-tabs { flex-direction: row; flex-wrap: wrap; }
+    .skins-grid { grid-template-columns: 1fr; }
 }
