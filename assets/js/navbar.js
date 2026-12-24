@@ -1,11 +1,11 @@
-import { auth, signOut, onAuthStateChanged } from '/assets/js/firebase-config.js';
+import { auth, db, signOut, onAuthStateChanged, doc, getDoc } from '/assets/js/firebase-config.js';
+import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
 
 (function injectNavbar() {
     const placeholder = document.getElementById('navbar-placeholder');
     if (!placeholder) return;
 
     const isProfile = window.location.pathname.includes('/profile');
-    const isSettings = window.location.pathname.includes('/settings');
     const activePage = isProfile ? 'profile' : 'home';
 
     placeholder.innerHTML = `
@@ -37,7 +37,17 @@ import { auth, signOut, onAuthStateChanged } from '/assets/js/firebase-config.js
                 <div class="account-menu-wrapper" id="accountWrapper" style="display:none;">
                     <button class="pill-btn account-trigger" id="accountTrigger" type="button">
                         <span class="steve-mini">
-                            <svg viewBox="0 0 8 8" width="18" height="18"><rect width="8" height="8" fill="#b5886b"/><rect x="1" y="2" width="2" height="1" fill="#fff"/><rect x="5" y="2" width="2" height="1" fill="#fff"/><rect x="1" y="2" width="1" height="1" fill="#3b4ea3"/><rect x="5" y="2" width="1" height="1" fill="#3b4ea3"/><rect x="2" y="3" width="4" height="1" fill="#8b5e43"/><rect x="2" y="6" width="4" height="2" fill="#3b4ea3"/></svg>
+                            <svg viewBox="0 0 8 8" width="18" height="18" shape-rendering="crispEdges">
+                                <rect width="8" height="8" fill="#b5886b"/>
+                                <rect x="0" y="0" width="8" height="2" fill="#2d2d2d"/>
+                                <rect x="1" y="2" width="2" height="1" fill="#f5f5f5"/>
+                                <rect x="5" y="2" width="2" height="1" fill="#f5f5f5"/>
+                                <rect x="1" y="2" width="1" height="1" fill="#3b4ea3"/>
+                                <rect x="5" y="2" width="1" height="1" fill="#3b4ea3"/>
+                                <rect x="3" y="3" width="2" height="2" fill="#8b5e43"/>
+                                <rect x="2" y="5" width="4" height="1" fill="#6b442e"/>
+                                <rect x="2" y="6" width="4" height="2" fill="#3b4ea3"/>
+                            </svg>
                         </span>
                         <span id="navUserName">Joueur</span>
                     </button>
@@ -93,13 +103,29 @@ import { auth, signOut, onAuthStateChanged } from '/assets/js/firebase-config.js
         }
     });
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
         if (user) {
             const pseudo = user.displayName || user.email.split('@')[0];
             if (navUserName) navUserName.textContent = pseudo;
             if (dropdownProfile) {
                 dropdownProfile.href = `/profile/?user=${encodeURIComponent(pseudo)}`;
             }
+
+            // Charge le skin actif pour remplacer la tête de Steve
+            try {
+                const snap = await getDoc(doc(db, 'profiles', pseudo.toLowerCase()));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    const miniBox = document.querySelector('.steve-mini');
+                    if (miniBox && data.activeSkin) {
+                        const headUrl = await extractHeadFromSkin(data.activeSkin);
+                        miniBox.innerHTML = `<img src="${headUrl}" alt="Tête" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block;">`;
+                    }
+                }
+            } catch (e) {
+                console.warn('Erreur chargement tête skin navbar:', e);
+            }
+
             if (accountWrapper) accountWrapper.style.display = 'block';
             if (loginNavBtn) loginNavBtn.style.display = 'none';
         } else {
