@@ -17,42 +17,8 @@
         <span class="blob blob-2"></span>
     </div>
 
-    <header class="navbar">
-        <div class="navbar-inner">
-            <a href="/" class="logo">
-                <img src="assets/img/logoluma.png" alt="Logo Lumalia" class="logo-img">
-                <span>Lumalia</span>
-            </a>
-
-            <nav class="nav-links">
-                <a href="/" class="nav-link active">Accueil</a>
-                <a href="#" class="nav-link">Serveurs <span class="caret">▾</span></a>
-                <a href="#" class="nav-link">Actualités</a>
-                <a href="#" class="nav-link">Communauté</a>
-                <a href="#" class="nav-link">Forum</a>
-            </nav>
-
-            <div class="nav-actions">
-                <button class="pill-btn lang-btn" id="langBtn" type="button">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"/>
-                        <line x1="2" y1="12" x2="22" y2="12"/>
-                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                    </svg>
-                    FR
-                </button>
-
-                <button class="pill-btn icon-only" id="themeBtn" type="button" title="Thème">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                    </svg>
-                </button>
-
-                <a href="/login" class="pill-btn">Connexion</a>
-                <a href="#" class="pill-btn btn-violet">Rejoindre Discord</a>
-            </div>
-        </div>
-    </header>
+    <!-- Navbar injectée -->
+    <div id="navbar-placeholder"></div>
 
     <main>
         <section class="hero">
@@ -102,6 +68,7 @@
         </section>
     </main>
 
+    <script type="module" src="assets/js/navbar.js?v=1"></script>
     <script src="assets/js/index.js"></script>
 </body>
 </html>
