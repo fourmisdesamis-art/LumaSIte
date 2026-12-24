@@ -1,7 +1,6 @@
 import {
     auth,
     db,
-    signOut,
     onAuthStateChanged,
     doc,
     getDoc,
@@ -15,34 +14,19 @@ const pseudoFromQuery = params.get('user');
 const searchView = document.getElementById('searchView');
 const profileView = document.getElementById('profileView');
 
-// Navbar / auth
-const navUser = document.getElementById('navUser');
-const logoutBtn = document.getElementById('logoutBtn');
-const loginNavBtn = document.getElementById('loginNavBtn');
-
-onAuthStateChanged(auth, (user) => {
-    if (user) {
-        if (navUser) {
-            navUser.textContent = user.displayName || user.email;
-            navUser.style.display = 'inline-flex';
-        }
-        if (loginNavBtn) loginNavBtn.style.display = 'none';
-        if (logoutBtn) logoutBtn.style.display = 'inline-flex';
-    } else {
-        if (navUser) navUser.style.display = 'none';
-        if (loginNavBtn) loginNavBtn.style.display = 'inline-flex';
-        if (logoutBtn) logoutBtn.style.display = 'none';
-    }
-});
-
-if (logoutBtn) {
-    logoutBtn.addEventListener('click', async () => {
-        await signOut(auth);
-        window.location.href = '/login';
+// Formatage date FR
+function formatDateFr(isoOrDate) {
+    if (!isoOrDate) return '—';
+    const d = new Date(isoOrDate);
+    if (isNaN(d)) return '—';
+    return d.toLocaleDateString('fr-FR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
     });
 }
 
-// ===== MODE RECHERCHE (/profile/)
+// ===== MODE RECHERCHE (/profile/) =====
 if (!pseudoFromQuery && searchView) {
     searchView.style.display = 'block';
     if (profileView) profileView.style.display = 'none';
@@ -97,40 +81,70 @@ if (!pseudoFromQuery && searchView) {
     }
 }
 
-// ===== MODE PROFIL (/profile/?user=Anilyse)
+// ===== MODE PROFIL (/profile/?user=Anilyse) =====
 if (pseudoFromQuery && profileView) {
     profileView.style.display = 'block';
     if (searchView) searchView.style.display = 'none';
 
     const nameEl = document.getElementById('profileName');
+    const memberSinceEl = document.getElementById('memberSince');
+    const bioEl = document.getElementById('profileBio');
     const emailEl = document.getElementById('profileEmail');
-    const avatarEl = document.getElementById('avatar');
-    const statusEl = document.getElementById('profileStatus');
+    const uidEl = document.getElementById('profileUid');
+    const totalPlaytimeEl = document.getElementById('totalPlaytime');
+    const azurPlaytimeEl = document.getElementById('azurPlaytime');
+    const azurLastSeenEl = document.getElementById('azurLastSeen');
 
     nameEl.textContent = pseudoFromQuery;
-    avatarEl.textContent = pseudoFromQuery.charAt(0).toUpperCase();
 
     async function loadProfile() {
         try {
             const snap = await getDoc(doc(db, 'profiles', pseudoFromQuery.toLowerCase()));
+
             if (snap.exists()) {
                 const data = snap.data();
-                nameEl.textContent = data.pseudo;
-                avatarEl.textContent = data.pseudo.charAt(0).toUpperCase();
 
+                nameEl.textContent = data.pseudo || pseudoFromQuery;
+
+                // Date d'inscription réelle
+                const joined = data.createdAt || null;
+                memberSinceEl.textContent = formatDateFr(joined);
+
+                // Description (ou "Aucune description")
+                if (data.description && data.description.trim() !== '') {
+                    bioEl.textContent = data.description;
+                    bioEl.style.fontStyle = 'normal';
+                    bioEl.style.color = '#1e1b2e';
+                } else {
+                    bioEl.textContent = 'Aucune description';
+                    bioEl.style.fontStyle = 'italic';
+                    bioEl.style.color = '#64648c';
+                }
+
+                // E-mail visible seulement par le propriétaire
                 if (auth.currentUser && auth.currentUser.email === data.email) {
                     emailEl.textContent = data.email;
+                    uidEl.textContent = auth.currentUser.uid;
                 } else {
-                    emailEl.textContent = 'Membre Lumalia';
+                    emailEl.textContent = 'Privé';
+                    uidEl.textContent = 'Privé';
                 }
-                statusEl.textContent = 'Profil trouvé';
+
+                // Stats serveur Azur (fallback si pas encore de données)
+                const azur = data.servers?.azur || {};
+                azurPlaytimeEl.textContent = azur.playtime || '0h';
+                azurLastSeenEl.textContent = azur.lastSeen || 'Jamais';
+                totalPlaytimeEl.textContent = azur.playtime || '0h';
+
             } else {
-                statusEl.textContent = 'Profil introuvable';
-                emailEl.textContent = 'Aucun compte associé à ce pseudo.';
+                nameEl.textContent = pseudoFromQuery;
+                memberSinceEl.textContent = '—';
+                bioEl.textContent = 'Profil introuvable';
+                bioEl.style.fontStyle = 'italic';
             }
         } catch (err) {
             console.error(err);
-            statusEl.textContent = 'Erreur de chargement';
+            bioEl.textContent = 'Erreur de chargement';
         }
     }
 
