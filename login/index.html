@@ -1,112 +1,166 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion — Lumalia</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/css/login.css">
-</head>
-<body>
+import {
+    auth,
+    db,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    updateProfile,
+    sendPasswordResetEmail,
+    doc,
+    setDoc,
+    getDoc,
+    updateDoc,
+    arrayUnion
+} from '/assets/js/firebase-config.js';
 
-    <div class="bg-image"></div>
-    <div class="bg-shapes" aria-hidden="true">
-        <span class="blob blob-1"></span>
-        <span class="blob blob-2"></span>
-    </div>
+const authCard = document.getElementById('authCard');
+const switchButtons = document.querySelectorAll('.switch-btn');
 
-    <a href="/" class="back-link">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="19" y1="12" x2="5" y2="12"/>
-            <polyline points="12 19 5 12 12 5"/>
-        </svg>
-        Retour à l'accueil
-    </a>
+switchButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        authCard.classList.toggle('register-mode', btn.dataset.target === 'register');
+    });
+});
 
-    <main class="auth-wrapper">
-        <div class="auth-card" id="authCard">
+function showMessage(formId, message, isError = true) {
+    let box = document.querySelector(`#${formId} .form-message`);
+    if (!box) {
+        box = document.createElement('p');
+        box.className = 'form-message';
+        document.getElementById(formId).appendChild(box);
+    }
+    box.textContent = message;
+    box.style.color = isError ? '#dc2626' : '#16a34a';
+    box.style.fontSize = '0.82rem';
+    box.style.marginTop = '10px';
+    box.style.textAlign = 'center';
+    box.style.fontWeight = '600';
+}
 
-            <section class="form-panel form-login">
-                <a href="/" class="form-logo">
-                    <img src="/assets/img/logoluma.png" alt="Lumalia">
-                    <span>Lumalia</span>
-                </a>
+function formatPseudo(pseudo) {
+    const clean = pseudo.trim().replace(/\s+/g, '-');
+    return clean.charAt(0).toUpperCase() + clean.slice(1);
+}
 
-                <h2>Connexion</h2>
-                <p class="form-subtitle">Heureux de te revoir sur Lumalia.</p>
+// CONNEXION
+const loginForm = document.getElementById('loginForm');
+if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
 
-                <form id="loginForm">
-                    <div class="input-group">
-                        <label for="loginEmail">Adresse e-mail</label>
-                        <input type="email" id="loginEmail" placeholder="exemple@mail.com" required>
-                    </div>
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
 
-                    <div class="input-group">
-                        <label for="loginPassword">Mot de passe</label>
-                        <input type="password" id="loginPassword" placeholder="••••••••" required>
-                    </div>
+            // Met à jour lastLoginAt
+            const pseudo = user.displayName || user.email.split('@')[0];
+            await updateDoc(doc(db, 'profiles', pseudo.toLowerCase()), {
+                lastLoginAt: new Date().toISOString()
+            }).catch(() => {});
 
-                    <div class="form-row">
-                        <label class="checkbox-label">
-                            <input type="checkbox">
-                            <span>Se souvenir de moi</span>
-                        </label>
-                        <a href="#" class="forgot-link">Mot de passe oublié ?</a>
-                    </div>
+            showMessage('loginForm', 'Connexion réussie ! Redirection...', false);
+            setTimeout(() => {
+                window.location.href = `/profile/?user=${encodeURIComponent(formatPseudo(pseudo))}`;
+            }, 600);
+        } catch (error) {
+            console.error(error);
+            showMessage('loginForm', 'Email ou mot de passe incorrect.', true);
+        }
+    });
+}
 
-                    <button type="submit" class="btn-submit">Se connecter</button>
-                </form>
+// INSCRIPTION
+const registerForm = document.getElementById('registerForm');
+if (registerForm) {
+    registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pseudo = document.getElementById('registerPseudo').value.trim();
+        const email = document.getElementById('registerEmail').value.trim();
+        const password = document.getElementById('registerPassword').value;
+        const confirm = document.getElementById('registerConfirm').value;
 
-                <p class="switch-text">
-                    Pas encore de compte ?
-                    <button type="button" class="switch-btn" data-target="register">Créer un compte</button>
-                </p>
-            </section>
+        if (password !== confirm) {
+            showMessage('registerForm', 'Les mots de passe ne correspondent pas.', true);
+            return;
+        }
 
-            <section class="form-panel form-register">
-                <a href="/" class="form-logo">
-                    <img src="/assets/img/logoluma.png" alt="Lumalia">
-                    <span>Lumalia</span>
-                </a>
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            await updateProfile(userCredential.user, { displayName: pseudo });
 
-                <h2>Inscription</h2>
-                <p class="form-subtitle">Rejoins la communauté en quelques secondes.</p>
+            const now = new Date().toISOString();
+            const pseudoId = pseudo.toLowerCase();
 
-                <form id="registerForm">
-                    <div class="input-group">
-                        <label for="registerPseudo">Pseudo</label>
-                        <input type="text" id="registerPseudo" placeholder="Ton pseudo Minecraft" required>
-                    </div>
+            // Récupère le code de parrainage dans l'URL (?ref=...)
+            const urlParams = new URLSearchParams(window.location.search);
+            const refCode = (urlParams.get('ref') || '').trim().toLowerCase();
 
-                    <div class="input-group">
-                        <label for="registerEmail">Adresse e-mail</label>
-                        <input type="email" id="registerEmail" placeholder="exemple@mail.com" required>
-                    </div>
+            await setDoc(doc(db, 'profiles', pseudoId), {
+                pseudo: pseudo,
+                email: email,
+                description: '',
+                createdAt: now,
+                lastLoginAt: now,
+                private: false,
+                disabled: false,
+                skins: [],
+                activeSkin: null,
+                referredBy: refCode || null,
+                referralCode: pseudoId,
+                referralCount: 0,
+                referralRewards: 0,
+                referralUsers: []
+            });
 
-                    <div class="input-group">
-                        <label for="registerPassword">Mot de passe</label>
-                        <input type="password" id="registerPassword" placeholder="••••••••" required>
-                    </div>
+            // Si parrain valide : on l'enregistre dans le profil du parrain
+            if (refCode && refCode !== pseudoId) {
+                try {
+                    const refSnap = await getDoc(doc(db, 'profiles', refCode));
+                    if (refSnap.exists()) {
+                        const refData = refSnap.data();
+                        await updateDoc(doc(db, 'profiles', refCode), {
+                            referralCount: (refData.referralCount || 0) + 1,
+                            referralRewards: (refData.referralRewards || 0) + 1,
+                            referralUsers: arrayUnion({
+                                pseudo: pseudo,
+                                avatar: null, // sera complété côté affichage avec son activeSkin
+                                joinedAt: now
+                            })
+                        });
+                    }
+                } catch (refErr) {
+                    console.warn('Erreur enregistrement parrainage:', refErr);
+                }
+            }
 
-                    <div class="input-group">
-                        <label for="registerConfirm">Confirmer le mot de passe</label>
-                        <input type="password" id="registerConfirm" placeholder="••••••••" required>
-                    </div>
+            showMessage('registerForm', 'Compte créé ! Redirection vers ton profil...', false);
+            setTimeout(() => {
+                window.location.href = `/profile/?user=${encodeURIComponent(formatPseudo(pseudo))}`;
+            }, 600);
+        } catch (error) {
+            console.error(error);
+            let msg = 'Erreur lors de l’inscription.';
+            if (error.code === 'auth/email-already-in-use') msg = 'Cet email est déjà utilisé.';
+            if (error.code === 'auth/invalid-email') msg = 'Adresse email invalide.';
+            if (error.code === 'auth/weak-password') msg = 'Mot de passe trop faible (min. 6 caractères).';
+            showMessage('registerForm', msg, true);
+        }
+    });
+}
 
-                    <button type="submit" class="btn-submit">Créer mon compte</button>
-                </form>
-
-                <p class="switch-text">
-                    Déjà membre ?
-                    <button type="button" class="switch-btn" data-target="login">Se connecter</button>
-                </p>
-            </section>
-
-        </div>
-    </main>
-
-    <script type="module" src="/assets/js/login.js?v=3"></script>
-</body>
-</html>
+// MOT DE PASSE OUBLIÉ
+const forgotLink = document.querySelector('.forgot-link');
+if (forgotLink) {
+    forgotLink.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const email = prompt('Entre ton adresse e-mail :');
+        if (!email) return;
+        try {
+            await sendPasswordResetEmail(auth, email.trim());
+            alert('Email de réinitialisation envoyé.');
+        } catch {
+            alert('Impossible d’envoyer l’email.');
+        }
+    });
+}
