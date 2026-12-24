@@ -162,6 +162,7 @@ onAuthStateChanged(auth, async (user) => {
                 skinsGrid.appendChild(card);
             }
 
+            // Vrais visionneuses 3D
             skinsGrid.querySelectorAll('.skin-viewer-3d').forEach((viewer) => {
                 createSkinViewer3D(viewer, viewer.dataset.url);
             });
