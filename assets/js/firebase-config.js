@@ -26,7 +26,7 @@ import {
 const firebaseConfig = {
     apiKey: "AIzaSyAw67NN7ApXTlzKm7GPy91yROhxbOIm6Kg",
     authDomain: "lumalia-e9e04.firebaseapp.com",
-   projectId: "lumalia-e9e04",
+    projectId: "lumalia-e9e04",
     storageBucket: "lumalia-e9e04.firebasestorage.app",
     messagingSenderId: "114769623656",
     appId: "1:114769623656:web:74ebb4a31109dbf50919dd"
