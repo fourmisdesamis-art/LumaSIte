@@ -21,9 +21,43 @@ const isReservePage = path.includes('/admin/reserve');
 const isGradePage = path.includes('/admin/grade');
 const isMembersPage = path.includes('/admin/members');
 
+// 👉 Mets ton email admin ici en secours si le champ admin:true ne passe pas
+const ADMIN_EMAILS = [
+    'ton-email@exemple.com'
+];
+
 document.getElementById('backBtn')?.addEventListener('click', () => {
     window.history.back();
 });
+
+// Récupère le profil Firestore en essayant plusieurs clés
+async function getProfileDoc(user) {
+    const pseudo = (user.displayName || user.email.split('@')[0]).trim().toLowerCase();
+
+    // 1) Par pseudo en minuscule
+    let snap = await getDoc(doc(db, 'profiles', pseudo));
+    if (snap.exists()) return { id: snap.id, data: snap.data() };
+
+    // 2) Par pseudo avec majuscule initiale
+    const capitalized = pseudo.charAt(0).toUpperCase() + pseudo.slice(1);
+    snap = await getDoc(doc(db, 'profiles', capitalized));
+    if (snap.exists()) return { id: snap.id, data: snap.data() };
+
+    // 3) Par UID
+    snap = await getDoc(doc(db, 'profiles', user.uid));
+    if (snap.exists()) return { id: snap.id, data: snap.data() };
+
+    // 4) Par email (parcours de tous les profils)
+    const all = await getDocs(collection(db, 'profiles'));
+    let found = null;
+    all.forEach((d) => {
+        const data = d.data();
+        if (data.email && data.email.toLowerCase() === user.email.toLowerCase()) {
+            found = { id: d.id, data };
+        }
+    });
+    return found;
+}
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
@@ -31,15 +65,29 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
 
-    const pseudo = user.displayName || user.email.split('@')[0];
-    const userSnap = await getDoc(doc(db, 'profiles', pseudo.toLowerCase()));
-    const userData = userSnap.exists() ? userSnap.data() : {};
+    const profile = await getProfileDoc(user);
+    const userData = profile?.data || {};
+    const pseudo = userData.pseudo || user.displayName || user.email.split('@')[0];
 
     const configSnap = await getDoc(doc(db, 'config', 'admin'));
     const config = configSnap.exists() ? configSnap.data() : { viewAdminPanel: false };
 
-    const isAdmin = !!userData.admin;
+    const isAdmin =
+        !!userData.admin ||
+        ADMIN_EMAILS.includes((user.email || '').toLowerCase());
+
     const canView = isAdmin || !!config.viewAdminPanel;
+
+    console.log('Admin check:', {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        profileId: profile?.id,
+        userDataAdmin: userData.admin,
+        isAdmin,
+        viewAdminPanel: config.viewAdminPanel,
+        canView
+    });
 
     if (!canView) {
         if (appEl) appEl.style.display = 'none';
@@ -50,9 +98,13 @@ onAuthStateChanged(auth, async (user) => {
     if (appEl) appEl.style.display = 'flex';
     if (deniedEl) deniedEl.style.display = 'none';
 
-    document.getElementById('sidebarPseudo').textContent = pseudo;
-    document.getElementById('sidebarEmail').textContent = user.email;
-    document.getElementById('topbarPseudo').textContent = pseudo;
+    const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+    };
+    setText('sidebarPseudo', pseudo);
+    setText('sidebarEmail', user.email);
+    setText('topbarPseudo', pseudo);
 
     const avatarEls = [
         document.getElementById('sidebarAvatar'),
