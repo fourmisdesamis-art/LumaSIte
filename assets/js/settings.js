@@ -35,14 +35,10 @@ async function uploadSkinToImgBB(file) {
     return json.data.url;
 }
 
-// Met à jour le profil, ou le crée s'il n'existe pas encore dans Firestore
-async function saveProfileData(dataToSave) {
+async function ensureProfileDoc() {
     const ref = doc(db, 'profiles', profileDocId);
     const snap = await getDoc(ref);
-
-    if (snap.exists()) {
-        await updateDoc(ref, dataToSave);
-    } else {
+    if (!snap.exists()) {
         const pseudo = currentUser.displayName || currentUser.email.split('@')[0];
         await setDoc(ref, {
             pseudo: pseudo,
@@ -57,10 +53,14 @@ async function saveProfileData(dataToSave) {
             referralCode: profileDocId,
             referralCount: 0,
             referralRewards: 0,
-            referralUsers: [],
-            ...dataToSave
-        }, { merge: true });
+            referralUsers: []
+        });
     }
+}
+
+async function saveProfileData(dataToSave) {
+    await ensureProfileDoc();
+    await updateDoc(doc(db, 'profiles', profileDocId), dataToSave);
 }
 
 onAuthStateChanged(auth, async (user) => {
@@ -73,6 +73,8 @@ onAuthStateChanged(auth, async (user) => {
     const pseudo = user.displayName || user.email.split('@')[0];
     profileDocId = pseudo.toLowerCase();
 
+    await ensureProfileDoc();
+
     const snap = await getDoc(doc(db, 'profiles', profileDocId));
     const data = snap.exists() ? snap.data() : {};
 
@@ -80,7 +82,6 @@ onAuthStateChanged(auth, async (user) => {
     if (isProfilePage) {
         const descInput = document.getElementById('descInput');
         const descCount = document.getElementById('descCount');
-
         if (descInput) {
             descInput.value = data.description || '';
             descCount.textContent = descInput.value.length;
@@ -88,7 +89,6 @@ onAuthStateChanged(auth, async (user) => {
                 descCount.textContent = descInput.value.length;
             });
         }
-
         const privateToggle = document.getElementById('privateToggle');
         if (privateToggle) privateToggle.checked = !!data.private;
 
@@ -162,7 +162,6 @@ onAuthStateChanged(auth, async (user) => {
                 skinsGrid.appendChild(card);
             }
 
-            // Visionneuses 3D complètes
             skinsGrid.querySelectorAll('.skin-viewer-3d').forEach((viewer) => {
                 createSkinViewer3D(viewer, viewer.dataset.url);
             });
@@ -280,7 +279,6 @@ onAuthStateChanged(auth, async (user) => {
                 return;
             }
             listEl.innerHTML = '';
-
             for (const u of users) {
                 let avatarHtml = u.pseudo.charAt(0).toUpperCase();
                 try {
@@ -321,18 +319,18 @@ onAuthStateChanged(auth, async (user) => {
         const deleteNowBtn = document.getElementById('deleteNowBtn');
         const deleteNowMsg = document.getElementById('deleteNowMsg');
 
-        const isDisabled = !!data.disabled;
+        let isDisabled = !!data.disabled;
         const deletionScheduledAt = data.deletionScheduledAt || null;
 
         if (disableBtn) {
             disableBtn.textContent = isDisabled ? 'Réactiver mon compte' : 'Désactiver mon compte';
             disableBtn.addEventListener('click', async () => {
-                const newState = !isDisabled;
+                isDisabled = !isDisabled;
                 try {
-                    await saveProfileData({ disabled: newState });
-                    disableMsg.textContent = newState ? 'Compte désactivé.' : 'Compte réactivé.';
-                    disableMsg.style.color = newState ? '#dc2626' : '#16a34a';
-                    disableBtn.textContent = newState ? 'Réactiver mon compte' : 'Désactiver mon compte';
+                    await saveProfileData({ disabled: isDisabled });
+                    disableMsg.textContent = isDisabled ? 'Compte désactivé.' : 'Compte réactivé.';
+                    disableMsg.style.color = isDisabled ? '#dc2626' : '#16a34a';
+                    disableBtn.textContent = isDisabled ? 'Réactiver mon compte' : 'Désactiver mon compte';
                 } catch (err) {
                     console.error(err);
                     disableMsg.textContent = 'Erreur lors de la modification.';
@@ -385,7 +383,6 @@ onAuthStateChanged(auth, async (user) => {
             deleteNowBtn.addEventListener('click', async () => {
                 const confirmed = confirm('Supprimer définitivement ton compte ? Cette action est irréversible.');
                 if (!confirmed) return;
-
                 try {
                     await deleteDoc(doc(db, 'profiles', profileDocId));
                     await deleteUser(currentUser);
