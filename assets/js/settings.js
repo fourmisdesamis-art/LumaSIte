@@ -5,20 +5,18 @@ import {
     doc,
     getDoc,
     updateDoc
-} from './firebase-config.js';
+} from '/assets/js/firebase-config.js';
 
 let currentUser = null;
 let profileDocId = null;
 
-// Détecte quelle page on est
 const path = window.location.pathname;
 const isProfilePage = path.includes('/settings/profile');
 const isSkinsPage = path.includes('/settings/skins');
 const isSanctionsPage = path.includes('/settings/sanctions');
 const isReferralPage = path.includes('/settings/sponsorships');
 
-// ===== SKINS VIA IMGBB (GRATUIT) =====
-const IMGBB_API_KEY = "24caa6941630a33005bf7375722ad310"; // ← crée un compte gratuit sur imgbb.com
+const IMGBB_API_KEY = "24caa6941630a33005bf7375722ad310";
 
 async function uploadSkinToImgBB(file) {
     const formData = new FormData();
@@ -131,8 +129,9 @@ onAuthStateChanged(auth, async (user) => {
 
             skinsGrid.querySelectorAll('.skin-btn.delete').forEach((btn) => {
                 btn.addEventListener('click', async () => {
+                    const removed = currentSkins.find((s) => s.id === btn.dataset.id);
                     currentSkins = currentSkins.filter((s) => s.id !== btn.dataset.id);
-                    if (currentActiveSkin === btn.dataset.url) currentActiveSkin = null;
+                    if (currentActiveSkin === removed?.url) currentActiveSkin = null;
                     await updateDoc(doc(db, 'profiles', profileDocId), {
                         skins: currentSkins,
                         activeSkin: currentActiveSkin
