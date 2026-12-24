@@ -20,12 +20,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBSCqSsBTXk9Q8sBX88NgrdDHUAHT0Cq6I",
-    authDomain: "lumalia.firebaseapp.com",
-    projectId: "lumalia",
-    storageBucket: "lumalia.firebasestorage.app",
-    messagingSenderId: "189011821397",
-    appId: "1:189011821397:web:03c8609d35d488dce2a5dc"
+    apiKey: "AIzaSyAw67NN7ApXTlzKm7GPy91yROhxbOIm6Kg",
+    authDomain: "lumalia-e9e04.firebaseapp.com",
+    projectId: "lumalia-e9e04",
+    storageBucket: "lumalia-e9e04.firebasestorage.app",
+    messagingSenderId: "114769623656",
+    appId: "1:114769623656:web:74ebb4a31109dbf50919dd"
 };
 
 const app = initializeApp(firebaseConfig);
