@@ -53,15 +53,19 @@ if (loginForm) {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
             const pseudo = user.displayName || user.email.split('@')[0];
+            const pseudoId = pseudo.toLowerCase();
 
-            await updateDoc(doc(db, 'profiles', pseudo.toLowerCase()), {
+            // S'assure que le document existe à la connexion
+            await setDoc(doc(db, 'profiles', pseudoId), {
+                pseudo: pseudo,
+                email: user.email,
                 lastLoginAt: new Date().toISOString()
-            }).catch(() => {});
+            }, { merge: true });
 
             showMessage('loginForm', 'Connexion réussie ! Redirection...', false);
             setTimeout(() => {
                 window.location.href = `/profile/?user=${encodeURIComponent(formatPseudo(pseudo))}`;
-            }, 600);
+            }, 500);
         } catch (error) {
             console.error(error);
             showMessage('loginForm', 'Email ou mot de passe incorrect.', true);
@@ -109,7 +113,7 @@ if (registerForm) {
                 referralCount: 0,
                 referralRewards: 0,
                 referralUsers: []
-            });
+            }, { merge: true });
 
             if (refCode && refCode !== pseudoId) {
                 try {
@@ -133,7 +137,7 @@ if (registerForm) {
             showMessage('registerForm', 'Compte créé ! Redirection...', false);
             setTimeout(() => {
                 window.location.href = `/profile/?user=${encodeURIComponent(formatPseudo(pseudo))}`;
-            }, 600);
+            }, 500);
         } catch (error) {
             console.error(error);
             let msg = 'Erreur lors de l’inscription.';
