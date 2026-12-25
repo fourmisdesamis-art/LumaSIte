@@ -18,8 +18,10 @@ import {
     adminCache,
     hasPermission,
     hasAnyAdminAccess,
-    canAccessCurrentAdminPage,
-    loadAllGrades
+    getMissingPermissionForCurrentPage,
+    loadAllGrades,
+    canAssignGrade,
+    normalize
 } from '/assets/js/admin-store.js';
 
 const deniedEl = document.getElementById('accessDenied');
@@ -28,14 +30,45 @@ const path = window.location.pathname;
 
 document.getElementById('backBtn')?.addEventListener('click', () => window.history.back());
 
-['/admin/', '/admin/reserve/', '/admin/grade/', '/admin/members/', '/admin/articles/'].forEach((href) => {
-    if (!path.startsWith(href)) {
-        const link = document.createElement('link');
-        link.rel = 'prefetch';
-        link.href = href;
-        document.head.appendChild(link);
+// Personnalise le message 403 selon la permission manquante
+function showDenied(missingPerm) {
+    if (appEl) appEl.style.display = 'none';
+    if (!deniedEl) return;
+    deniedEl.style.display = 'flex';
+
+    const title = deniedEl.querySelector('h1');
+    const para = deniedEl.querySelector('p');
+    const code = deniedEl.querySelector('code');
+
+    if (missingPerm === 'view admin panel') {
+        if (title) title.textContent = 'Vous n’avez pas la permission « view admin panel ».';
+        if (para) para.textContent = 'Demandez à un administrateur de vous accorder l’accès au panneau d’administration.';
+        if (code) code.textContent = 'Permission requise : view admin panel';
+    } else {
+        if (title) title.textContent = `Vous n’avez pas la permission « ${missingPerm} ».`;
+        if (para) para.textContent = 'Cette page nécessite une permission spécifique que votre compte ne possède pas.';
+        if (code) code.textContent = `Permission requise : ${missingPerm}`;
     }
-});
+}
+
+// Filtre les liens de la sidebar selon les permissions
+function filterSidebar() {
+    const links = document.querySelectorAll('.sidebar-link');
+    links.forEach((link) => {
+        const href = link.getAttribute('href') || '';
+        let allowed = true;
+        if (href.includes('/admin/grade')) {
+            allowed = hasPermission('*') || hasPermission('manage grades') || hasPermission('grade create azur');
+        } else if (href.includes('/admin/members')) {
+            allowed = hasPermission('*') || hasPermission('manage members') || hasPermission('manage grades');
+        } else if (href.includes('/admin/articles')) {
+            allowed = hasPermission('*') || hasPermission('create article') || hasPermission('manage articles');
+        } else if (href.includes('/admin/reserve')) {
+            allowed = hasPermission('*') || hasPermission('manage grades');
+        }
+        link.style.display = allowed ? 'flex' : 'none';
+    });
+}
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
@@ -45,14 +78,16 @@ onAuthStateChanged(auth, async (user) => {
 
     await initAdminStore(user);
 
-    if (!hasAnyAdminAccess() || !canAccessCurrentAdminPage()) {
-        if (appEl) appEl.style.display = 'none';
-        if (deniedEl) deniedEl.style.display = 'flex';
+    const missing = getMissingPermissionForCurrentPage();
+    if (missing) {
+        showDenied(missing);
         return;
     }
 
     if (appEl) appEl.style.display = 'flex';
     if (deniedEl) deniedEl.style.display = 'none';
+
+    filterSidebar();
 
     const pseudo = adminCache.profile.pseudo || user.displayName || user.email.split('@')[0];
     document.getElementById('sidebarPseudo').textContent = pseudo;
@@ -79,12 +114,6 @@ onAuthStateChanged(auth, async (user) => {
                 window.location.href = `/admin/members/?q=${encodeURIComponent(globalSearch.value.trim())}`;
             }
         });
-        window.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-                e.preventDefault();
-                globalSearch.focus();
-            }
-        });
     }
 
     if (path.includes('/admin/reserve')) initReserved();
@@ -104,6 +133,7 @@ onAuthStateChanged(auth, async (user) => {
     }
 });
 
+// ===== RÉSERVÉ =====
 function initReserved() {
     const toggle = document.getElementById('toggleViewAdmin');
     const stateEl = document.getElementById('viewAdminState');
@@ -143,6 +173,7 @@ function initReserved() {
     });
 }
 
+// ===== GRADES + ORDRE =====
 function initColorPalette() {
     const palette = document.getElementById('colorPalette');
     const colorInput = document.getElementById('gradeColorInput');
@@ -158,33 +189,91 @@ function initColorPalette() {
     palette.querySelector('.color-dot')?.classList.add('selected');
 }
 
+async function moveGrade(id, direction) {
+    const grades = await loadAllGrades();
+    const idx = grades.findIndex((g) => g.id === id);
+    if (idx === -1) return;
+
+    const current = grades[idx];
+    const category = normalize(current.category);
+    const sameCategory = grades.filter((g) => normalize(g.category) === category);
+    const posInCat = sameCategory.findIndex((g) => g.id === id);
+
+    if (direction === 'top') {
+        // Place avant le premier de sa catégorie
+        const first = sameCategory[0];
+        const newOrder = first ? (typeof first.order === 'number' ? first.order - 1 : -1) : 0;
+        await updateDoc(doc(db, 'grades', id), { order: newOrder });
+    } else if (direction === 'bottom') {
+        const last = sameCategory[sameCategory.length - 1];
+        const newOrder = last ? (typeof last.order === 'number' ? last.order + 1 : 999) : 999;
+        await updateDoc(doc(db, 'grades', id), { order: newOrder });
+    } else if (direction === 'up' && posInCat > 0) {
+        const prev = sameCategory[posInCat - 1];
+        const ordA = typeof current.order === 'number' ? current.order : posInCat;
+        const ordB = typeof prev.order === 'number' ? prev.order : posInCat - 1;
+        await updateDoc(doc(db, 'grades', id), { order: ordB });
+        await updateDoc(doc(db, 'grades', prev.id), { order: ordA });
+    } else if (direction === 'down' && posInCat < sameCategory.length - 1) {
+        const next = sameCategory[posInCat + 1];
+        const ordA = typeof current.order === 'number' ? current.order : posInCat;
+        const ordB = typeof next.order === 'number' ? next.order : posInCat + 1;
+        await updateDoc(doc(db, 'grades', id), { order: ordB });
+        await updateDoc(doc(db, 'grades', next.id), { order: ordA });
+    }
+
+    await loadGrades();
+}
+
 async function loadGrades() {
     const listEl = document.getElementById('gradesList');
     if (!listEl) return;
 
     const grades = await loadAllGrades();
-
     if (!grades.length) {
         listEl.innerHTML = '<p class="admin-empty">Aucun grade créé pour le moment.</p>';
         return;
     }
 
     listEl.innerHTML = '';
-    grades.forEach((g) => {
-        const row = document.createElement('div');
-        row.className = 'grade-row';
-        const perms = (g.permissions || []).join(', ') || 'Aucune permission';
-        row.innerHTML = `
-            <div class="grade-meta">
-                <span class="grade-pill" style="color:${g.color || '#1d4ed8'};background:${(g.color || '#1d4ed8')}1a">${g.name}</span>
-                <span class="grade-sub">${g.category || 'Staff'} · Serveur : ${g.server || 'aucun'} · Permissions : ${perms}</span>
-            </div>
-            <div class="grade-actions">
-                <button class="grade-edit" data-id="${g.id}" type="button">Modifier</button>
-                <button class="grade-delete" data-id="${g.id}" type="button">Supprimer</button>
-            </div>
-        `;
-        listEl.appendChild(row);
+
+    const ha = grades.filter((g) => normalize(g.category) === 'haute administration');
+    const staff = grades.filter((g) => normalize(g.category) !== 'haute administration');
+
+    const renderGroup = (title, items) => {
+        if (!items.length) return;
+        const head = document.createElement('h4');
+        head.style.cssText = 'font-size:0.8rem;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.8px;margin:14px 0 8px;';
+        head.textContent = title;
+        listEl.appendChild(head);
+
+        items.forEach((g) => {
+            const row = document.createElement('div');
+            row.className = 'grade-row';
+            const perms = (g.permissions || []).join(', ') || 'Aucune permission';
+            row.innerHTML = `
+                <div class="grade-meta">
+                    <span class="grade-pill" style="color:${g.color || '#1d4ed8'};background:${(g.color || '#1d4ed8')}1a">${g.name}</span>
+                    <span class="grade-sub">${g.category || 'Staff'} · Serveur : ${g.server || 'aucun'} · Ordre : ${typeof g.order === 'number' ? g.order : '—'} · Permissions : ${perms}</span>
+                </div>
+                <div class="grade-actions">
+                    <button class="grade-move" data-id="${g.id}" data-dir="top" title="Tout en haut">↑↑</button>
+                    <button class="grade-move" data-id="${g.id}" data-dir="up" title="Monter">↑</button>
+                    <button class="grade-move" data-id="${g.id}" data-dir="down" title="Descendre">↓</button>
+                    <button class="grade-move" data-id="${g.id}" data-dir="bottom" title="Tout en bas">↓↓</button>
+                    <button class="grade-edit" data-id="${g.id}" type="button">Modifier</button>
+                    <button class="grade-delete" data-id="${g.id}" type="button">Supprimer</button>
+                </div>
+            `;
+            listEl.appendChild(row);
+        });
+    };
+
+    renderGroup('Haute Administration', ha);
+    renderGroup('Staffs Serveurs', staff);
+
+    listEl.querySelectorAll('.grade-move').forEach((btn) => {
+        btn.addEventListener('click', () => moveGrade(btn.dataset.id, btn.dataset.dir));
     });
 
     listEl.querySelectorAll('.grade-edit').forEach((btn) => {
@@ -268,12 +357,27 @@ function initCreateGrade() {
 
         try {
             const id = editId || name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            const existing = await getDoc(doc(db, 'grades', id));
+            const existingOrder = existing.exists() && typeof existing.data().order === 'number'
+                ? existing.data().order
+                : null;
+
+            // Si nouveau : on met en bas de sa catégorie
+            let order = existingOrder;
+            if (order === null) {
+                const grades = await loadAllGrades();
+                const sameCat = grades.filter((g) => normalize(g.category) === normalize(category));
+                const maxOrd = sameCat.reduce((m, g) => Math.max(m, typeof g.order === 'number' ? g.order : 0), -1);
+                order = maxOrd + 1;
+            }
+
             const dataToSave = {
                 name,
                 color,
                 category,
                 server,
                 permissions,
+                order,
                 createdAt: new Date().toISOString()
             };
             if (server) {
@@ -300,6 +404,7 @@ function initCreateGrade() {
     });
 }
 
+// ===== MEMBRES =====
 let allGrades = [];
 
 async function loadMembers(filter = '') {
@@ -337,6 +442,9 @@ async function loadMembers(filter = '') {
             avatarHtml = `<img src="${headUrl}" alt="${m.pseudo}">`;
         }
 
+        // Filtre les grades que l'utilisateur courant peut attribuer
+        const assignable = allGrades.filter((g) => canAssignGrade(g));
+
         const row = document.createElement('div');
         row.className = 'member-row';
         row.innerHTML = `
@@ -364,11 +472,11 @@ async function loadMembers(filter = '') {
             <div class="member-menu">
                 <div class="member-menu-title">Ajouter un grade</div>
                 ${
-                    allGrades.length
-                        ? allGrades
+                    assignable.length
+                        ? assignable
                               .map((g) => `<button class="member-menu-item" data-grade="${g.name}">${g.name}</button>`)
                               .join('')
-                        : '<div class="member-menu-item" style="color:#94a3b8;cursor:default;">Aucun grade créé</div>'
+                        : '<div class="member-menu-item" style="color:#94a3b8;cursor:default;">Aucun grade attribuable</div>'
                 }
             </div>
         `;
@@ -430,9 +538,9 @@ function initMemberSearch() {
     });
 }
 
+// ===== ARTICLES =====
 async function initArticlesPage() {
-    const canManage = hasPermission('create article') || hasPermission('manage articles');
-    if (!canManage) return;
+    if (!hasPermission('create article') && !hasPermission('manage articles')) return;
 
     await loadArticlesList();
 
