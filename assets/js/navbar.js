@@ -1,5 +1,6 @@
-import { auth, db, signOut, onAuthStateChanged, doc, getDoc } from '/assets/js/firebase-config.js';
+import { auth, signOut, onAuthStateChanged } from '/assets/js/firebase-config.js';
 import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
+import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-store.js';
 
 (function injectNavbar() {
     const placeholder = document.getElementById('navbar-placeholder');
@@ -119,25 +120,18 @@ import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
             }
 
             try {
-                const snap = await getDoc(doc(db, 'profiles', pseudo.toLowerCase()));
-                const data = snap.exists() ? snap.data() : {};
-
+                await initAdminStore(user);
                 const miniBox = document.querySelector('.steve-mini');
-                if (miniBox && data.activeSkin) {
-                    const headUrl = await extractHeadFromSkin(data.activeSkin);
+                if (miniBox && adminCache.profile?.activeSkin) {
+                    const headUrl = await extractHeadFromSkin(adminCache.profile.activeSkin);
                     miniBox.innerHTML = `<img src="${headUrl}" alt="Tête" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block;">`;
                 }
 
-                // Vérifie si admin (champ admin:true OU viewAdminPanel)
-                const configSnap = await getDoc(doc(db, 'config', 'admin'));
-                const config = configSnap.exists() ? configSnap.data() : {};
-                const isAdmin = !!data.admin || !!config.viewAdminPanel;
-
                 if (dropdownAdmin) {
-                    dropdownAdmin.style.display = isAdmin ? 'flex' : 'none';
+                    dropdownAdmin.style.display = hasAnyAdminAccess() ? 'flex' : 'none';
                 }
             } catch (e) {
-                console.warn('Erreur navbar:', e);
+                console.warn('Erreur navbar admin check:', e);
             }
 
             if (accountWrapper) accountWrapper.style.display = 'block';
