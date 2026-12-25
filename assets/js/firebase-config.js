@@ -20,7 +20,9 @@ import {
     query,
     where,
     getDocs,
-    arrayUnion
+    arrayUnion,
+    arrayRemove,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -55,5 +57,7 @@ export {
     query,
     where,
     getDocs,
-    arrayUnion
+    arrayUnion,
+    arrayRemove,
+    serverTimestamp
 };
