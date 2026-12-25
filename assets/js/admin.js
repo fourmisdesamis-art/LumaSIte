@@ -11,11 +11,7 @@ import {
     getDocs
 } from '/assets/js/firebase-config.js';
 
-import {
-    arrayUnion,
-    arrayRemove
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+import { arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
 
 const deniedEl = document.getElementById('accessDenied');
@@ -126,6 +122,7 @@ onAuthStateChanged(auth, async (user) => {
     }
 });
 
+// ===== RÉSERVÉ =====
 function initReserved(config, isAdmin) {
     const toggle = document.getElementById('toggleViewAdmin');
     const stateEl = document.getElementById('viewAdminState');
@@ -140,25 +137,26 @@ function initReserved(config, isAdmin) {
     updateUI();
 
     toggle.addEventListener('click', async () => {
-        if (!isAdmin) {
-            msg.textContent = 'Seul un administrateur principal peut modifier cette permission.';
-            msg.style.color = '#dc2626';
-            return;
-        }
-        current = !current;
+        // Autorise le clic dès qu'on est dans le panel (ou admin), pour pouvoir désactiver aussi
+        const nextValue = !current;
+
         try {
-            await setDoc(doc(db, 'config', 'admin'), { viewAdminPanel: current }, { merge: true });
+            await setDoc(doc(db, 'config', 'admin'), { viewAdminPanel: nextValue }, { merge: true });
+            current = nextValue;
             updateUI();
-            msg.textContent = 'Permission mise à jour.';
+            msg.textContent = current
+                ? 'Permission activée pour tous les membres.'
+                : 'Permission désactivée pour tous les membres.';
             msg.style.color = '#16a34a';
         } catch (err) {
             console.error(err);
-            msg.textContent = 'Erreur lors de la mise à jour.';
+            msg.textContent = 'Erreur lors de la mise à jour (vérifie les règles Firestore).';
             msg.style.color = '#dc2626';
         }
     });
 }
 
+// ===== GRADES =====
 function initColorPalette() {
     const palette = document.getElementById('colorPalette');
     const colorInput = document.getElementById('gradeColorInput');
@@ -293,6 +291,7 @@ function initCreateGrade() {
     });
 }
 
+// ===== MEMBRES =====
 let allGrades = [];
 
 async function loadMembers(filter = '') {
