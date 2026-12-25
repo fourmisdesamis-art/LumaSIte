@@ -22,16 +22,17 @@ import {
     getDocs,
     arrayUnion,
     arrayRemove,
+    increment,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAw67NN7ApXTlzKm7GPy91yROhxbOIm6Kg",
-    authDomain: "lumalia-e9e04.firebaseapp.com",
-    projectId: "lumalia-e9e04",
-    storageBucket: "lumalia-e9e04.firebasestorage.app",
-    messagingSenderId: "114769623656",
-    appId: "1:114769623656:web:74ebb4a31109dbf50919dd"
+    apiKey: "TON_API_KEY",
+    authDomain: "TON_PROJECT_ID.firebaseapp.com",
+    projectId: "TON_PROJECT_ID",
+    storageBucket: "TON_PROJECT_ID.appspot.com",
+    messagingSenderId: "TON_MESSAGING_SENDER_ID",
+    appId: "TON_APP_ID"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -59,5 +60,6 @@ export {
     getDocs,
     arrayUnion,
     arrayRemove,
+    increment,
     serverTimestamp
 };
