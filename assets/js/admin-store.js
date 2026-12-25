@@ -48,7 +48,6 @@ export async function loadAllGrades() {
     return list;
 }
 
-// Normalise un nom de grade (minuscule, sans accents, sans espaces superflus)
 function normalize(str) {
     return String(str || '')
         .normalize('NFD')
@@ -61,7 +60,6 @@ export async function computeUserPermissions(profileData) {
     const perms = new Set();
     if (!profileData) return perms;
 
-    // Accepte grades sous forme de tableau OU de string
     let rawGrades = profileData.grades || [];
     if (typeof rawGrades === 'string') rawGrades = [rawGrades];
     const userGradeNames = rawGrades.map(normalize);
