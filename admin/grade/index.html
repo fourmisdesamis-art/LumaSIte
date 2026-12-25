@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin — Grades</title>
     <link rel="icon" type="image/png" href="/assets/img/logoluma.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
@@ -62,104 +60,4 @@
 
             <div class="sidebar-bottom">
                 <a href="/" class="sidebar-back">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                    Retour au site
-                </a>
-                <div class="sidebar-user">
-                    <div class="sidebar-avatar" id="sidebarAvatar">A</div>
-                    <div class="sidebar-user-info">
-                        <strong id="sidebarPseudo">Admin</strong>
-                        <span id="sidebarEmail">admin@lumalia.fr</span>
-                    </div>
-                </div>
-            </div>
-        </aside>
-
-        <div class="admin-main">
-            <header class="admin-topbar">
-                <div class="topbar-search">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="globalSearch" placeholder="Rechercher un joueur...">
-                    <kbd>Ctrl K</kbd>
-                </div>
-                <div class="topbar-right">
-                    <button class="topbar-icon" type="button" title="Notifications">
-                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                    </button>
-                    <div class="topbar-profile">
-                        <span class="topbar-avatar" id="topbarAvatar">A</span>
-                        <span id="topbarPseudo">Admin</span>
-                    </div>
-                </div>
-            </header>
-
-            <main class="admin-content-area">
-                <section class="admin-section active" id="section-grades">
-                    <div class="section-heading">
-                        <span class="kicker">GESTION DES GRADES</span>
-                        <h2>Grades</h2>
-                        <p>Crée, modifie ou supprime des grades personnalisés.</p>
-                    </div>
-
-                    <div class="grades-layout">
-                        <div class="admin-card">
-                            <h3 id="gradeFormTitle">Créer un grade</h3>
-                            <input type="hidden" id="editGradeId" value="">
-                            <div class="form-col">
-                                <input type="text" id="gradeNameInput" placeholder="Nom du grade (ex : Guide)">
-
-                                <select id="gradeCategoryInput">
-                                    <option value="Staffs Serveurs">Staffs Serveurs</option>
-                                    <option value="Haute Administration">Haute Administration</option>
-                                </select>
-
-                                <div class="form-col" id="serverField">
-                                    <label style="font-size:0.78rem;font-weight:800;color:#334155;">Serveur</label>
-                                    <select id="gradeServerInput">
-                                        <option value="azur">Azur</option>
-                                    </select>
-                                </div>
-
-                                <div class="color-palette" id="colorPalette">
-                                    <button type="button" class="color-dot" data-color="#2563eb" style="background:#2563eb"></button>
-                                    <button type="button" class="color-dot" data-color="#16a34a" style="background:#16a34a"></button>
-                                    <button type="button" class="color-dot" data-color="#dc2626" style="background:#dc2626"></button>
-                                    <button type="button" class="color-dot" data-color="#d97706" style="background:#d97706"></button>
-                                    <button type="button" class="color-dot" data-color="#7c3aed" style="background:#7c3aed"></button>
-                                    <button type="button" class="color-dot" data-color="#0891b2" style="background:#0891b2"></button>
-                                    <button type="button" class="color-dot" data-color="#db2777" style="background:#db2777"></button>
-                                    <button type="button" class="color-dot" data-color="#475569" style="background:#475569"></button>
-                                </div>
-                                <input type="hidden" id="gradeColorInput" value="#2563eb">
-
-                                <div class="perm-checks" id="gradePermissionsBox">
-                                    <label><input type="checkbox" value="view admin panel"> Voir le panel admin</label>
-                                    <label><input type="checkbox" value="manage members"> Gérer les membres</label>
-                                    <label><input type="checkbox" value="manage grades"> Gérer les grades</label>
-                                    <label><input type="checkbox" value="create article"> Créer des articles</label>
-                                    <label><input type="checkbox" value="manage server"> Gérer le serveur</label>
-                                </div>
-
-                                <div class="form-actions">
-                                    <button class="btn-blue-solid" id="createGradeBtn" type="button">Créer</button>
-                                    <button class="btn-outline" id="cancelEditGradeBtn" type="button" style="display:none;">Annuler</button>
-                                </div>
-                                <p class="save-msg" id="gradeMsg"></p>
-                            </div>
-                        </div>
-
-                        <div class="admin-card">
-                            <h3>Grades existants</h3>
-                            <div class="grades-list" id="gradesList">
-                                <p class="admin-empty">Chargement...</p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </main>
-        </div>
-    </div>
-
-    <script type="module" src="/assets/js/admin.js?v=10"></script>
-</body>
-</html>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width
