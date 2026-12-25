@@ -1,202 +1,156 @@
-import {
-    auth,
-    db,
-    doc,
-    getDoc,
-    collection,
-    getDocs
-} from '/assets/js/firebase-config.js';
+import { auth, db, signOut, onAuthStateChanged, doc, getDoc } from '/assets/js/firebase-config.js';
 import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
 
-const params = new URLSearchParams(window.location.search);
-const pseudoFromQuery = params.get('user');
+(function injectNavbar() {
+    const placeholder = document.getElementById('navbar-placeholder');
+    if (!placeholder) return;
 
-const searchView = document.getElementById('searchView');
-const profileView = document.getElementById('profileView');
+    const path = window.location.pathname;
+    const isProfile = path.includes('/profile');
+    const isActualites = path.includes('/actualites');
+    const activePage = isProfile ? 'profile' : isActualites ? 'actualites' : 'home';
 
-function formatDateFr(isoOrDate) {
-    if (!isoOrDate) return '—';
-    const d = new Date(isoOrDate);
-    if (isNaN(d)) return '—';
-    return d.toLocaleDateString('fr-FR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-    });
-}
+    placeholder.innerHTML = `
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="/" class="logo">
+                <img src="/assets/img/logoluma.png" alt="Logo Lumalia" class="logo-img">
+                <span>Lumalia</span>
+            </a>
 
-// ===== MODE RECHERCHE (/profile/) =====
-if (!pseudoFromQuery && searchView) {
-    searchView.style.display = 'block';
-    if (profileView) profileView.style.display = 'none';
+            <nav class="nav-links">
+                <a href="/" class="nav-link ${activePage === 'home' ? 'active' : ''}">Accueil</a>
+                <a href="#" class="nav-link">Serveurs <span class="caret">▾</span></a>
+                <a href="/actualites/" class="nav-link ${activePage === 'actualites' ? 'active' : ''}">Actualités</a>
+                <a href="#" class="nav-link">Communauté</a>
+                <a href="#" class="nav-link">Forum</a>
+            </nav>
 
-    const form = document.getElementById('searchForm');
-    const input = document.getElementById('searchInput');
-    const resultBox = document.getElementById('searchResults');
+            <div class="nav-actions">
+                <button class="pill-btn lang-btn" id="langBtn" type="button">FR</button>
+                <button class="pill-btn icon-only" id="themeBtn" type="button" title="Thème">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
 
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const term = input.value.trim().toLowerCase();
-        if (!term) return;
+                <a href="/login" class="pill-btn" id="loginNavBtn">Connexion</a>
 
-        resultBox.innerHTML = '<p class="search-empty">Recherche...</p>';
+                <div class="account-menu-wrapper" id="accountWrapper" style="display:none;">
+                    <button class="pill-btn account-trigger" id="accountTrigger" type="button">
+                        <span class="steve-mini">
+                            <svg viewBox="0 0 8 8" width="18" height="18" shape-rendering="crispEdges">
+                                <rect width="8" height="8" fill="#b5886b"/>
+                                <rect x="0" y="0" width="8" height="2" fill="#2d2d2d"/>
+                                <rect x="1" y="2" width="2" height="1" fill="#f5f5f5"/>
+                                <rect x="5" y="2" width="2" height="1" fill="#f5f5f5"/>
+                                <rect x="1" y="2" width="1" height="1" fill="#3b4ea3"/>
+                                <rect x="5" y="2" width="1" height="1" fill="#3b4ea3"/>
+                                <rect x="3" y="3" width="2" height="2" fill="#8b5e43"/>
+                                <rect x="2" y="5" width="4" height="1" fill="#6b442e"/>
+                                <rect x="2" y="6" width="4" height="2" fill="#3b4ea3"/>
+                            </svg>
+                        </span>
+                        <span id="navUserName">Joueur</span>
+                    </button>
 
-        try {
-            // Cherche par ID
-            let found = [];
-            const snap = await getDoc(doc(db, 'profiles', term));
-            if (snap.exists()) {
-                const data = snap.data();
-                if (!data.private && !data.disabled) found.push(data);
-            }
-
-            // Sinon parcourt tous les profils
-            if (!found.length) {
-                const allSnap = await getDocs(collection(db, 'profiles'));
-                allSnap.forEach((d) => {
-                    const data = d.data();
-                    if (
-                        data.pseudo &&
-                        data.pseudo.toLowerCase().includes(term) &&
-                        !data.private &&
-                        !data.disabled
-                    ) {
-                        found.push(data);
-                    }
-                });
-            }
-
-            await renderResults(found);
-        } catch (err) {
-            console.error(err);
-            resultBox.innerHTML = '<p class="search-empty">Erreur lors de la recherche.</p>';
-        }
-    });
-
-    async function renderResults(list) {
-        if (!list.length) {
-            resultBox.innerHTML = '<p class="search-empty">Aucun profil trouvé.</p>';
-            return;
-        }
-
-        resultBox.innerHTML = '';
-        for (const p of list) {
-            let avatarHtml = p.pseudo.charAt(0).toUpperCase();
-            if (p.activeSkin) {
-                const headUrl = await extractHeadFromSkin(p.activeSkin);
-                avatarHtml = `<img src="${headUrl}" alt="${p.pseudo}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">`;
-            }
-
-            const a = document.createElement('a');
-            a.className = 'result-item';
-            a.href = `/profile/?user=${encodeURIComponent(p.pseudo)}`;
-            a.innerHTML = `
-                <div class="result-avatar">${avatarHtml}</div>
-                <div class="result-info">
-                    <strong>${p.pseudo}</strong>
-                    <span>Voir le profil</span>
+                    <div class="account-dropdown" id="accountDropdown">
+                        <a href="/profile" class="dropdown-item" id="dropdownProfile">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            Profil
+                        </a>
+                        <a href="/settings/profile/" class="dropdown-item" id="dropdownSettings">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            Paramètres
+                        </a>
+                        <a href="/admin/" class="dropdown-item" id="dropdownAdmin" style="display:none;">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            Administration
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button class="dropdown-item danger" id="logoutBtn" type="button">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Déconnexion
+                        </button>
+                    </div>
                 </div>
-            `;
-            resultBox.appendChild(a);
-        }
-    }
-}
+            </div>
+        </div>
+    </header>`;
 
-// ===== MODE PROFIL (/profile/?user=Anilyse) =====
-if (pseudoFromQuery && profileView) {
-    profileView.style.display = 'block';
-    if (searchView) searchView.style.display = 'none';
+    const langBtn = document.getElementById('langBtn');
+    if (langBtn) langBtn.addEventListener('click', () => {
+        langBtn.textContent = langBtn.textContent === 'FR' ? 'EN' : 'FR';
+    });
 
-    const nameEl = document.getElementById('profileName');
-    const memberSinceEl = document.getElementById('memberSince');
-    const bioEl = document.getElementById('profileBio');
-    const emailEl = document.getElementById('profileEmail');
-    const uidEl = document.getElementById('profileUid');
-    const totalPlaytimeEl = document.getElementById('totalPlaytime');
-    const azurPlaytimeEl = document.getElementById('azurPlaytime');
-    const azurLastSeenEl = document.getElementById('azurLastSeen');
-    const avatarBox = document.querySelector('.steve-avatar');
+    const themeBtn = document.getElementById('themeBtn');
+    if (themeBtn) themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark-preview');
+    });
 
-    nameEl.textContent = pseudoFromQuery;
+    const loginNavBtn = document.getElementById('loginNavBtn');
+    const accountWrapper = document.getElementById('accountWrapper');
+    const accountTrigger = document.getElementById('accountTrigger');
+    const accountDropdown = document.getElementById('accountDropdown');
+    const navUserName = document.getElementById('navUserName');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const dropdownProfile = document.getElementById('dropdownProfile');
+    const dropdownAdmin = document.getElementById('dropdownAdmin');
 
-    async function loadProfile() {
-        try {
-            const idToUse = pseudoFromQuery.trim().toLowerCase();
-            let snap = await getDoc(doc(db, 'profiles', idToUse));
-
-            // Si pas trouvé par ID, essaie par correspondance pseudo (au cas où la casse diffère)
-            if (!snap.exists()) {
-                const allSnap = await getDocs(collection(db, 'profiles'));
-                allSnap.forEach((d) => {
-                    const data = d.data();
-                    if (data.pseudo && data.pseudo.toLowerCase() === idToUse) {
-                        snap = { exists: () => true, data: () => data, id: d.id };
-                    }
-                });
-            }
-
-            if (!snap.exists()) {
-                nameEl.textContent = pseudoFromQuery;
-                memberSinceEl.textContent = '—';
-                bioEl.textContent = 'Profil introuvable';
-                bioEl.style.fontStyle = 'italic';
-                bioEl.style.color = '#64648c';
-                return;
-            }
-
-            const data = snap.data();
-            const isOwner =
-                auth.currentUser &&
-                (auth.currentUser.email === data.email ||
-                    auth.currentUser.displayName?.toLowerCase() === (data.pseudo || '').toLowerCase());
-
-            if ((data.private || data.disabled) && !isOwner) {
-                nameEl.textContent = data.disabled ? 'Compte désactivé' : 'Profil privé';
-                memberSinceEl.textContent = '—';
-                bioEl.textContent = data.disabled
-                    ? 'Ce compte est temporairement désactivé.'
-                    : 'Ce profil est privé.';
-                bioEl.style.fontStyle = 'italic';
-                bioEl.style.color = '#64648c';
-                return;
-            }
-
-            nameEl.textContent = data.pseudo || pseudoFromQuery;
-            memberSinceEl.textContent = formatDateFr(data.createdAt);
-
-            if (data.description && data.description.trim() !== '') {
-                bioEl.textContent = data.description;
-                bioEl.style.fontStyle = 'normal';
-                bioEl.style.color = '#1e1b2e';
-            } else {
-                bioEl.textContent = 'Aucune description';
-                bioEl.style.fontStyle = 'italic';
-                bioEl.style.color = '#64648c';
-            }
-
-            if (avatarBox && data.activeSkin) {
-                const headUrl = await extractHeadFromSkin(data.activeSkin);
-                avatarBox.innerHTML = `<img src="${headUrl}" alt="Tête de ${data.pseudo}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">`;
-            }
-
-            if (isOwner) {
-                emailEl.textContent = data.email || '—';
-                uidEl.textContent = auth.currentUser?.uid || '—';
-            } else {
-                emailEl.textContent = 'Privé';
-                uidEl.textContent = 'Privé';
-            }
-
-            const azur = data.servers?.azur || {};
-            azurPlaytimeEl.textContent = azur.playtime || '0h';
-            azurLastSeenEl.textContent = azur.lastSeen || 'Jamais';
-            totalPlaytimeEl.textContent = azur.playtime || '0h';
-        } catch (err) {
-            console.error(err);
-            bioEl.textContent = 'Erreur de chargement';
-            bioEl.style.fontStyle = 'italic';
-        }
+    if (accountTrigger) {
+        accountTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            accountDropdown.classList.toggle('open');
+        });
     }
 
-    loadProfile();
-}
+    document.addEventListener('click', (e) => {
+        if (accountDropdown && !accountWrapper.contains(e.target)) {
+            accountDropdown.classList.remove('open');
+        }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            const pseudo = user.displayName || user.email.split('@')[0];
+            if (navUserName) navUserName.textContent = pseudo;
+            if (dropdownProfile) {
+                dropdownProfile.href = `/profile/?user=${encodeURIComponent(pseudo)}`;
+            }
+
+            try {
+                const snap = await getDoc(doc(db, 'profiles', pseudo.toLowerCase()));
+                const data = snap.exists() ? snap.data() : {};
+
+                const miniBox = document.querySelector('.steve-mini');
+                if (miniBox && data.activeSkin) {
+                    const headUrl = await extractHeadFromSkin(data.activeSkin);
+                    miniBox.innerHTML = `<img src="${headUrl}" alt="Tête" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block;">`;
+                }
+
+                const configSnap = await getDoc(doc(db, 'config', 'admin'));
+                const config = configSnap.exists() ? configSnap.data() : {};
+                const isAdmin = !!data.admin || !!config.viewAdminPanel;
+
+                if (dropdownAdmin) {
+                    dropdownAdmin.style.display = isAdmin ? 'flex' : 'none';
+                }
+            } catch (e) {
+                console.warn('Erreur navbar:', e);
+            }
+
+            if (accountWrapper) accountWrapper.style.display = 'block';
+            if (loginNavBtn) loginNavBtn.style.display = 'none';
+        } else {
+            if (accountWrapper) accountWrapper.style.display = 'none';
+            if (loginNavBtn) loginNavBtn.style.display = 'inline-flex';
+        }
+    });
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', async () => {
+            await signOut(auth);
+            window.location.href = '/login';
+        });
+    }
+})();
