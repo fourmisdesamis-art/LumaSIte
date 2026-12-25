@@ -13,41 +13,29 @@ import {
 
 import { arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
+import {
+    initAdminStore,
+    adminCache,
+    hasPermission,
+    hasAnyAdminAccess,
+    loadAllGrades
+} from '/assets/js/admin-store.js';
 
 const deniedEl = document.getElementById('accessDenied');
 const appEl = document.getElementById('adminApp');
-
 const path = window.location.pathname;
-const isReservePage = path.includes('/admin/reserve');
-const isGradePage = path.includes('/admin/grade');
-const isMembersPage = path.includes('/admin/members');
-
-const ADMIN_EMAILS = ['ton-email@exemple.com'];
 
 document.getElementById('backBtn')?.addEventListener('click', () => window.history.back());
 
-async function getProfileDoc(user) {
-    const pseudo = (user.displayName || user.email.split('@')[0]).trim().toLowerCase();
-    let snap = await getDoc(doc(db, 'profiles', pseudo));
-    if (snap.exists()) return { id: snap.id, data: snap.data() };
-
-    const capitalized = pseudo.charAt(0).toUpperCase() + pseudo.slice(1);
-    snap = await getDoc(doc(db, 'profiles', capitalized));
-    if (snap.exists()) return { id: snap.id, data: snap.data() };
-
-    snap = await getDoc(doc(db, 'profiles', user.uid));
-    if (snap.exists()) return { id: snap.id, data: snap.data() };
-
-    const all = await getDocs(collection(db, 'profiles'));
-    let found = null;
-    all.forEach((d) => {
-        const data = d.data();
-        if (data.email && data.email.toLowerCase() === user.email.toLowerCase()) {
-            found = { id: d.id, data };
-        }
-    });
-    return found;
-}
+// Précharge les autres pages admin pour navigation instantanée
+['/admin/', '/admin/reserve/', '/admin/grade/', '/admin/members/', '/admin/articles/'].forEach((href) => {
+    if (!path.startsWith(href)) {
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = href;
+        document.head.appendChild(link);
+    }
+});
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
@@ -55,17 +43,9 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
 
-    const profile = await getProfileDoc(user);
-    const userData = profile?.data || {};
-    const pseudo = userData.pseudo || user.displayName || user.email.split('@')[0];
+    await initAdminStore(user);
 
-    const configSnap = await getDoc(doc(db, 'config', 'admin'));
-    const config = configSnap.exists() ? configSnap.data() : { viewAdminPanel: false };
-
-    const isAdmin = !!userData.admin || ADMIN_EMAILS.includes((user.email || '').toLowerCase());
-    const canView = isAdmin || !!config.viewAdminPanel;
-
-    if (!canView) {
+    if (!hasAnyAdminAccess()) {
         if (appEl) appEl.style.display = 'none';
         if (deniedEl) deniedEl.style.display = 'flex';
         return;
@@ -74,6 +54,8 @@ onAuthStateChanged(auth, async (user) => {
     if (appEl) appEl.style.display = 'flex';
     if (deniedEl) deniedEl.style.display = 'none';
 
+    // Infos utilisateur
+    const pseudo = adminCache.profile.pseudo || user.displayName || user.email.split('@')[0];
     document.getElementById('sidebarPseudo').textContent = pseudo;
     document.getElementById('sidebarEmail').textContent = user.email;
     document.getElementById('topbarPseudo').textContent = pseudo;
@@ -84,13 +66,14 @@ onAuthStateChanged(auth, async (user) => {
     ];
     avatarEls.forEach((el) => { if (el) el.textContent = pseudo.charAt(0).toUpperCase(); });
 
-    if (userData.activeSkin) {
-        const headUrl = await extractHeadFromSkin(userData.activeSkin);
+    if (adminCache.profile.activeSkin) {
+        const headUrl = await extractHeadFromSkin(adminCache.profile.activeSkin);
         avatarEls.forEach((el) => {
             if (el) el.innerHTML = `<img src="${headUrl}" alt="Avatar">`;
         });
     }
 
+    // Recherche globale
     const globalSearch = document.getElementById('globalSearch');
     if (globalSearch) {
         globalSearch.addEventListener('keydown', (e) => {
@@ -106,52 +89,57 @@ onAuthStateChanged(auth, async (user) => {
         });
     }
 
-    if (isReservePage) initReserved(config, isAdmin);
-    if (isGradePage) {
+    // Route selon URL
+    if (path.includes('/admin/reserve')) initReserved();
+    else if (path.includes('/admin/grade')) {
         initColorPalette();
         await loadGrades();
         initCreateGrade();
-    }
-    if (isMembersPage) {
+    } else if (path.includes('/admin/members')) {
         const params = new URLSearchParams(window.location.search);
         const initialQ = params.get('q') || '';
         const input = document.getElementById('memberSearchInput');
         if (input) input.value = initialQ;
         await loadMembers(initialQ);
         initMemberSearch();
+    } else if (path.includes('/admin/articles')) {
+        initArticlesPage();
     }
 });
 
 // ===== RÉSERVÉ =====
-function initReserved(config, isAdmin) {
+function initReserved() {
     const toggle = document.getElementById('toggleViewAdmin');
     const stateEl = document.getElementById('viewAdminState');
     const msg = document.getElementById('reservedMsg');
+    if (!toggle) return;
 
-    let current = !!config.viewAdminPanel;
+    let current = !!adminCache.config.viewAdminPanel;
 
     const updateUI = () => {
         toggle.setAttribute('aria-pressed', current ? 'true' : 'false');
-        stateEl.textContent = current ? 'Oui' : 'Non';
+        if (stateEl) stateEl.textContent = current ? 'Oui' : 'Non';
     };
     updateUI();
 
     toggle.addEventListener('click', async () => {
-        // Autorise le clic dès qu'on est dans le panel (ou admin), pour pouvoir désactiver aussi
-        const nextValue = !current;
-
+        current = !current;
         try {
-            await setDoc(doc(db, 'config', 'admin'), { viewAdminPanel: nextValue }, { merge: true });
-            current = nextValue;
+            await setDoc(doc(db, 'config', 'admin'), { viewAdminPanel: current }, { merge: true });
+            adminCache.config.viewAdminPanel = current;
             updateUI();
-            msg.textContent = current
-                ? 'Permission activée pour tous les membres.'
-                : 'Permission désactivée pour tous les membres.';
-            msg.style.color = '#16a34a';
+            if (msg) {
+                msg.textContent = current
+                    ? 'Permission activée pour tous les membres.'
+                    : 'Permission désactivée pour tous les membres.';
+                msg.style.color = '#16a34a';
+            }
         } catch (err) {
             console.error(err);
-            msg.textContent = 'Erreur lors de la mise à jour (vérifie les règles Firestore).';
-            msg.style.color = '#dc2626';
+            if (msg) {
+                msg.textContent = 'Erreur lors de la mise à jour.';
+                msg.style.color = '#dc2626';
+            }
         }
     });
 }
@@ -176,26 +164,26 @@ async function loadGrades() {
     const listEl = document.getElementById('gradesList');
     if (!listEl) return;
 
-    const snap = await getDocs(collection(db, 'grades'));
-    if (snap.empty) {
+    const grades = await loadAllGrades();
+
+    if (!grades.length) {
         listEl.innerHTML = '<p class="admin-empty">Aucun grade créé pour le moment.</p>';
         return;
     }
 
     listEl.innerHTML = '';
-    snap.forEach((d) => {
-        const g = d.data();
+    grades.forEach((g) => {
         const row = document.createElement('div');
         row.className = 'grade-row';
         const perms = (g.permissions || []).join(', ') || 'Aucune permission';
         row.innerHTML = `
             <div class="grade-meta">
                 <span class="grade-pill" style="color:${g.color || '#1d4ed8'};background:${(g.color || '#1d4ed8')}1a">${g.name}</span>
-                <span class="grade-sub">Serveur : ${g.server || 'aucun'} · Permissions : ${perms}</span>
+                <span class="grade-sub">${g.category || 'Staff'} · Serveur : ${g.server || 'aucun'} · Permissions : ${perms}</span>
             </div>
             <div class="grade-actions">
-                <button class="grade-edit" data-id="${d.id}" type="button">Modifier</button>
-                <button class="grade-delete" data-id="${d.id}" type="button">Supprimer</button>
+                <button class="grade-edit" data-id="${g.id}" type="button">Modifier</button>
+                <button class="grade-delete" data-id="${g.id}" type="button">Supprimer</button>
             </div>
         `;
         listEl.appendChild(row);
@@ -210,6 +198,7 @@ async function loadGrades() {
             document.getElementById('editGradeId').value = btn.dataset.id;
             document.getElementById('gradeNameInput').value = g.name || '';
             document.getElementById('gradeColorInput').value = g.color || '#2563eb';
+            document.getElementById('gradeCategoryInput').value = g.category || 'Staffs Serveurs';
             document.getElementById('gradeServerInput').value = g.server || 'azur';
 
             document.querySelectorAll('#gradePermissionsBox input[type="checkbox"]').forEach((cb) => {
@@ -223,6 +212,7 @@ async function loadGrades() {
             document.getElementById('gradeFormTitle').textContent = 'Modifier le grade';
             document.getElementById('createGradeBtn').textContent = 'Enregistrer';
             document.getElementById('cancelEditGradeBtn').style.display = 'inline-flex';
+            toggleServerField();
         });
     });
 
@@ -234,10 +224,22 @@ async function loadGrades() {
     });
 }
 
+function toggleServerField() {
+    const category = document.getElementById('gradeCategoryInput')?.value;
+    const serverField = document.getElementById('serverField');
+    if (serverField) {
+        serverField.style.display = category === 'Staffs Serveurs' ? 'flex' : 'none';
+    }
+}
+
 function initCreateGrade() {
     const btn = document.getElementById('createGradeBtn');
     const cancelBtn = document.getElementById('cancelEditGradeBtn');
+    const categoryInput = document.getElementById('gradeCategoryInput');
     if (!btn) return;
+
+    categoryInput?.addEventListener('change', toggleServerField);
+    toggleServerField();
 
     cancelBtn?.addEventListener('click', () => {
         document.getElementById('editGradeId').value = '';
@@ -251,7 +253,10 @@ function initCreateGrade() {
         const editId = document.getElementById('editGradeId').value;
         const name = document.getElementById('gradeNameInput').value.trim();
         const color = document.getElementById('gradeColorInput').value || '#2563eb';
-        const server = document.getElementById('gradeServerInput').value;
+        const category = categoryInput?.value || 'Staffs Serveurs';
+        const server = category === 'Staffs Serveurs'
+            ? (document.getElementById('gradeServerInput')?.value || 'azur')
+            : null;
         const permissions = Array.from(
             document.querySelectorAll('#gradePermissionsBox input[type="checkbox"]:checked')
         ).map((cb) => cb.value);
@@ -268,6 +273,7 @@ function initCreateGrade() {
             await setDoc(doc(db, 'grades', id), {
                 name,
                 color,
+                category,
                 server,
                 permissions,
                 createdAt: new Date().toISOString()
@@ -299,10 +305,7 @@ async function loadMembers(filter = '') {
     if (!listEl) return;
 
     listEl.innerHTML = '<p class="admin-empty">Chargement...</p>';
-
-    const gradesSnap = await getDocs(collection(db, 'grades'));
-    allGrades = [];
-    gradesSnap.forEach((d) => allGrades.push({ id: d.id, ...d.data() }));
+    allGrades = await loadAllGrades();
 
     const snap = await getDocs(collection(db, 'profiles'));
     const members = [];
@@ -422,5 +425,99 @@ function initMemberSearch() {
     btn.addEventListener('click', () => loadMembers(input.value.trim()));
     input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') loadMembers(input.value.trim());
+    });
+}
+
+// ===== ARTICLES =====
+function initArticlesPage() {
+    const canCreate = hasPermission('create article') || hasPermission('*');
+    const deniedBox = document.getElementById('articleDenied');
+    const formBox = document.getElementById('articleFormBox');
+
+    if (!canCreate) {
+        if (deniedBox) deniedBox.style.display = 'block';
+        if (formBox) formBox.style.display = 'none';
+        return;
+    }
+
+    if (deniedBox) deniedBox.style.display = 'none';
+    if (formBox) formBox.style.display = 'block';
+
+    const modeSimpleBtn = document.getElementById('modeSimpleBtn');
+    const modeCodeBtn = document.getElementById('modeCodeBtn');
+    const simpleFields = document.getElementById('simpleFields');
+    const codeFields = document.getElementById('codeFields');
+
+    modeSimpleBtn?.addEventListener('click', () => {
+        modeSimpleBtn.classList.add('active');
+        modeCodeBtn.classList.remove('active');
+        simpleFields.style.display = 'flex';
+        codeFields.style.display = 'none';
+    });
+
+    modeCodeBtn?.addEventListener('click', () => {
+        modeCodeBtn.classList.add('active');
+        modeSimpleBtn.classList.remove('active');
+        codeFields.style.display = 'flex';
+        simpleFields.style.display = 'none';
+    });
+
+    const publishBtn = document.getElementById('publishArticleBtn');
+    publishBtn?.addEventListener('click', async () => {
+        const title = document.getElementById('articleTitle').value.trim();
+        const category = document.getElementById('articleCategory').value;
+        const excerpt = document.getElementById('articleExcerpt').value.trim();
+        const msg = document.getElementById('articleMsg');
+
+        const isSimple = modeSimpleBtn?.classList.contains('active');
+
+        let content = '';
+        let image = '';
+
+        if (isSimple) {
+            const text = document.getElementById('simpleText').value.trim();
+            image = document.getElementById('simpleImage').value.trim();
+            content = `<p>${text.replace(/\n/g, '</p><p>')}</p>`;
+        } else {
+            const html = document.getElementById('codeHtml').value;
+            const css = document.getElementById('codeCss').value;
+            const js = document.getElementById('codeJs').value;
+            content = `
+                <style>${css}</style>
+                ${html}
+                <script>${js}<\/script>
+            `;
+        }
+
+        if (!title || !excerpt) {
+            msg.textContent = 'Titre et résumé obligatoires.';
+            msg.style.color = '#dc2626';
+            return;
+        }
+
+        try {
+            const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            await setDoc(doc(db, 'articles', id), {
+                id,
+                title,
+                category,
+                excerpt,
+                content,
+                image: image || '/assets/img/GalactiqueUpdateMJ.png',
+                author: adminCache.profile.pseudo || 'Lumalia',
+                readTime: '3 min',
+                views: 0,
+                comments: 0,
+                date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }),
+                createdAt: new Date().toISOString()
+            });
+
+            msg.textContent = 'Article publié !';
+            msg.style.color = '#16a34a';
+        } catch (err) {
+            console.error(err);
+            msg.textContent = 'Erreur lors de la publication.';
+            msg.style.color = '#dc2626';
+        }
     });
 }
