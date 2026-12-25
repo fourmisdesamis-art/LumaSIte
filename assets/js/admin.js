@@ -28,7 +28,6 @@ const path = window.location.pathname;
 
 document.getElementById('backBtn')?.addEventListener('click', () => window.history.back());
 
-// Préchargement instantané des autres pages admin
 ['/admin/', '/admin/reserve/', '/admin/grade/', '/admin/members/', '/admin/articles/'].forEach((href) => {
     if (!path.startsWith(href)) {
         const link = document.createElement('link');
@@ -105,7 +104,6 @@ onAuthStateChanged(auth, async (user) => {
     }
 });
 
-// ===== RÉSERVÉ =====
 function initReserved() {
     const toggle = document.getElementById('toggleViewAdmin');
     const stateEl = document.getElementById('viewAdminState');
@@ -145,7 +143,6 @@ function initReserved() {
     });
 }
 
-// ===== GRADES =====
 function initColorPalette() {
     const palette = document.getElementById('colorPalette');
     const colorInput = document.getElementById('gradeColorInput');
@@ -303,7 +300,6 @@ function initCreateGrade() {
     });
 }
 
-// ===== MEMBRES =====
 let allGrades = [];
 
 async function loadMembers(filter = '') {
@@ -434,31 +430,10 @@ function initMemberSearch() {
     });
 }
 
-// ===== ARTICLES (création, édition, suppression, un seul bloc HTML/CSS/JS) =====
 async function initArticlesPage() {
     const canManage = hasPermission('create article') || hasPermission('manage articles');
     if (!canManage) return;
 
-    const modeSimpleBtn = document.getElementById('modeSimpleBtn');
-    const modeCodeBtn = document.getElementById('modeCodeBtn');
-    const simpleFields = document.getElementById('simpleFields');
-    const codeFields = document.getElementById('codeFields');
-
-    modeSimpleBtn?.addEventListener('click', () => {
-        modeSimpleBtn.classList.add('active');
-        modeCodeBtn.classList.remove('active');
-        simpleFields.style.display = 'flex';
-        codeFields.style.display = 'none';
-    });
-
-    modeCodeBtn?.addEventListener('click', () => {
-        modeCodeBtn.classList.add('active');
-        modeSimpleBtn.classList.remove('active');
-        codeFields.style.display = 'flex';
-        simpleFields.style.display = 'none';
-    });
-
-    // Charge la liste des articles existants avec Modifier / Supprimer
     await loadArticlesList();
 
     const publishBtn = document.getElementById('publishArticleBtn');
@@ -467,38 +442,11 @@ async function initArticlesPage() {
         const title = document.getElementById('articleTitle').value.trim();
         const category = document.getElementById('articleCategory').value;
         const excerpt = document.getElementById('articleExcerpt').value.trim();
+        const fullCode = document.getElementById('articleFullCode').value.trim();
         const msg = document.getElementById('articleMsg');
 
-        const isSimple = modeSimpleBtn?.classList.contains('active');
-
-        let content = '';
-        let image = '';
-
-        if (isSimple) {
-            const text = document.getElementById('simpleText').value.trim();
-            image = document.getElementById('simpleImage').value.trim();
-            content = `<p>${text.replace(/\n/g, '</p><p>')}</p>`;
-        } else {
-            const html = document.getElementById('codeHtml').value;
-            const css = document.getElementById('codeCss').value;
-            const js = document.getElementById('codeJs').value;
-
-            // Un seul bloc complet avec style + html + script
-            content = `
-<div class="article-custom-block">
-<style>
-${css}
-</style>
-${html}
-<script>
-${js}
-<\/script>
-</div>
-`;
-        }
-
-        if (!title || !excerpt) {
-            msg.textContent = 'Titre et résumé obligatoires.';
+        if (!title || !excerpt || !fullCode) {
+            msg.textContent = 'Titre, résumé et contenu obligatoires.';
             msg.style.color = '#dc2626';
             return;
         }
@@ -510,8 +458,8 @@ ${js}
                 title,
                 category,
                 excerpt,
-                content,
-                image: image || '/assets/img/GalactiqueUpdateMJ.png',
+                content: fullCode,
+                image: '/assets/img/GalactiqueUpdateMJ.png',
                 author: adminCache.profile.pseudo || 'Lumalia',
                 authorId: adminCache.profileId || '',
                 readTime: '3 min',
@@ -527,6 +475,7 @@ ${js}
             document.getElementById('editArticleId').value = '';
             document.getElementById('articleTitle').value = '';
             document.getElementById('articleExcerpt').value = '';
+            document.getElementById('articleFullCode').value = '';
             await loadArticlesList();
         } catch (err) {
             console.error(err);
@@ -575,17 +524,7 @@ async function loadArticlesList() {
             document.getElementById('articleTitle').value = a.title || '';
             document.getElementById('articleCategory').value = a.category || 'Mise à jour';
             document.getElementById('articleExcerpt').value = a.excerpt || '';
-
-            // Si le contenu contient un bloc custom, on repasse en mode HTML/CSS/JS
-            if ((a.content || '').includes('article-custom-block')) {
-                document.getElementById('modeCodeBtn')?.click();
-                const matchHtml = a.content.match(/<style>[\s\S]*?<\/style>([\s\S]*)<script>/);
-                if (matchHtml) document.getElementById('codeHtml').value = matchHtml[1].trim();
-            } else {
-                document.getElementById('modeSimpleBtn')?.click();
-                document.getElementById('simpleText').value = (a.content || '').replace(/<\/?p>/g, '\n').trim();
-                document.getElementById('simpleImage').value = a.image || '';
-            }
+            document.getElementById('articleFullCode').value = a.content || '';
         });
     });
 
