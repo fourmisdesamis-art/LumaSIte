@@ -970,3 +970,21 @@ body.admin-body {
     border-color: #2563eb;
     color: #fff;
 }
+
+.form-col textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #dbe3f0;
+    background: #fbfdff;
+    font-size: 0.86rem;
+    color: #0f172a;
+    font-family: inherit;
+    outline: none;
+    resize: vertical;
+}
+
+.form-col textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
