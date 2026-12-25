@@ -63,6 +63,10 @@ import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                             Paramètres
                         </a>
+                        <a href="/admin/" class="dropdown-item" id="dropdownAdmin" style="display:none;">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            Administration
+                        </a>
                         <div class="dropdown-divider"></div>
                         <button class="dropdown-item danger" id="logoutBtn" type="button">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -91,6 +95,7 @@ import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
     const navUserName = document.getElementById('navUserName');
     const logoutBtn = document.getElementById('logoutBtn');
     const dropdownProfile = document.getElementById('dropdownProfile');
+    const dropdownAdmin = document.getElementById('dropdownAdmin');
 
     if (accountTrigger) {
         accountTrigger.addEventListener('click', (e) => {
@@ -115,16 +120,24 @@ import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
 
             try {
                 const snap = await getDoc(doc(db, 'profiles', pseudo.toLowerCase()));
-                if (snap.exists()) {
-                    const data = snap.data();
-                    const miniBox = document.querySelector('.steve-mini');
-                    if (miniBox && data.activeSkin) {
-                        const headUrl = await extractHeadFromSkin(data.activeSkin);
-                        miniBox.innerHTML = `<img src="${headUrl}" alt="Tête" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block;">`;
-                    }
+                const data = snap.exists() ? snap.data() : {};
+
+                const miniBox = document.querySelector('.steve-mini');
+                if (miniBox && data.activeSkin) {
+                    const headUrl = await extractHeadFromSkin(data.activeSkin);
+                    miniBox.innerHTML = `<img src="${headUrl}" alt="Tête" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block;">`;
+                }
+
+                // Vérifie si admin (champ admin:true OU viewAdminPanel)
+                const configSnap = await getDoc(doc(db, 'config', 'admin'));
+                const config = configSnap.exists() ? configSnap.data() : {};
+                const isAdmin = !!data.admin || !!config.viewAdminPanel;
+
+                if (dropdownAdmin) {
+                    dropdownAdmin.style.display = isAdmin ? 'flex' : 'none';
                 }
             } catch (e) {
-                console.warn('Erreur chargement tête skin navbar:', e);
+                console.warn('Erreur navbar:', e);
             }
 
             if (accountWrapper) accountWrapper.style.display = 'block';
