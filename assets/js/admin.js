@@ -17,10 +17,14 @@ import {
     initAdminStore,
     adminCache,
     hasPermission,
-    hasAnyAdminAccess,
+    isHighAdmin,
+    getCreatableServers,
     getMissingPermissionForCurrentPage,
     loadAllGrades,
     canAssignGrade,
+    canManageGrade,
+    canCreateGrade,
+    canReorderGrades,
     normalize
 } from '/assets/js/admin-store.js';
 
@@ -30,7 +34,6 @@ const path = window.location.pathname;
 
 document.getElementById('backBtn')?.addEventListener('click', () => window.history.back());
 
-// Personnalise le message 403 selon la permission manquante
 function showDenied(missingPerm) {
     if (appEl) appEl.style.display = 'none';
     if (!deniedEl) return;
@@ -51,20 +54,19 @@ function showDenied(missingPerm) {
     }
 }
 
-// Filtre les liens de la sidebar selon les permissions
 function filterSidebar() {
     const links = document.querySelectorAll('.sidebar-link');
     links.forEach((link) => {
         const href = link.getAttribute('href') || '';
         let allowed = true;
         if (href.includes('/admin/grade')) {
-            allowed = hasPermission('*') || hasPermission('manage grades') || hasPermission('grade create azur');
+            allowed = isHighAdmin() || hasPermission('manage grades') || getCreatableServers().length > 0;
         } else if (href.includes('/admin/members')) {
-            allowed = hasPermission('*') || hasPermission('manage members') || hasPermission('manage grades');
+            allowed = isHighAdmin() || hasPermission('manage members') || hasPermission('manage grades');
         } else if (href.includes('/admin/articles')) {
-            allowed = hasPermission('*') || hasPermission('create article') || hasPermission('manage articles');
+            allowed = isHighAdmin() || hasPermission('create article') || hasPermission('manage articles');
         } else if (href.includes('/admin/reserve')) {
-            allowed = hasPermission('*') || hasPermission('manage grades');
+            allowed = isHighAdmin() || hasPermission('manage grades');
         }
         link.style.display = allowed ? 'flex' : 'none';
     });
@@ -149,6 +151,13 @@ function initReserved() {
     updateUI();
 
     toggle.addEventListener('click', async () => {
+        if (!hasPermission('manage grades') && !isHighAdmin()) {
+            if (msg) {
+                msg.textContent = 'Permission insuffisante.';
+                msg.style.color = '#dc2626';
+            }
+            return;
+        }
         current = !current;
         try {
             await setDoc(doc(db, 'config', 'admin'), { viewAdminPanel: current }, { merge: true });
@@ -173,7 +182,7 @@ function initReserved() {
     });
 }
 
-// ===== GRADES + ORDRE =====
+// ===== GRADES =====
 function initColorPalette() {
     const palette = document.getElementById('colorPalette');
     const colorInput = document.getElementById('gradeColorInput');
@@ -190,17 +199,20 @@ function initColorPalette() {
 }
 
 async function moveGrade(id, direction) {
+    if (!canReorderGrades()) return;
+
     const grades = await loadAllGrades();
     const idx = grades.findIndex((g) => g.id === id);
     if (idx === -1) return;
 
     const current = grades[idx];
+    if (!canManageGrade(current)) return;
+
     const category = normalize(current.category);
     const sameCategory = grades.filter((g) => normalize(g.category) === category);
     const posInCat = sameCategory.findIndex((g) => g.id === id);
 
     if (direction === 'top') {
-        // Place avant le premier de sa catégorie
         const first = sameCategory[0];
         const newOrder = first ? (typeof first.order === 'number' ? first.order - 1 : -1) : 0;
         await updateDoc(doc(db, 'grades', id), { order: newOrder });
@@ -248,6 +260,8 @@ async function loadGrades() {
         listEl.appendChild(head);
 
         items.forEach((g) => {
+            const manageable = canManageGrade(g);
+            const reorderable = canReorderGrades() && manageable;
             const row = document.createElement('div');
             row.className = 'grade-row';
             const perms = (g.permissions || []).join(', ') || 'Aucune permission';
@@ -257,12 +271,22 @@ async function loadGrades() {
                     <span class="grade-sub">${g.category || 'Staff'} · Serveur : ${g.server || 'aucun'} · Ordre : ${typeof g.order === 'number' ? g.order : '—'} · Permissions : ${perms}</span>
                 </div>
                 <div class="grade-actions">
-                    <button class="grade-move" data-id="${g.id}" data-dir="top" title="Tout en haut">↑↑</button>
-                    <button class="grade-move" data-id="${g.id}" data-dir="up" title="Monter">↑</button>
-                    <button class="grade-move" data-id="${g.id}" data-dir="down" title="Descendre">↓</button>
-                    <button class="grade-move" data-id="${g.id}" data-dir="bottom" title="Tout en bas">↓↓</button>
-                    <button class="grade-edit" data-id="${g.id}" type="button">Modifier</button>
-                    <button class="grade-delete" data-id="${g.id}" type="button">Supprimer</button>
+                    ${
+                        reorderable
+                            ? `
+                        <button class="grade-move" data-id="${g.id}" data-dir="top" title="Tout en haut">↑↑</button>
+                        <button class="grade-move" data-id="${g.id}" data-dir="up" title="Monter">↑</button>
+                        <button class="grade-move" data-id="${g.id}" data-dir="down" title="Descendre">↓</button>
+                        <button class="grade-move" data-id="${g.id}" data-dir="bottom" title="Tout en bas">↓↓</button>`
+                            : ''
+                    }
+                    ${
+                        manageable
+                            ? `
+                        <button class="grade-edit" data-id="${g.id}" type="button">Modifier</button>
+                        <button class="grade-delete" data-id="${g.id}" type="button">Supprimer</button>`
+                            : ''
+                    }
                 </div>
             `;
             listEl.appendChild(row);
@@ -280,7 +304,9 @@ async function loadGrades() {
         btn.addEventListener('click', async () => {
             const snapDoc = await getDoc(doc(db, 'grades', btn.dataset.id));
             if (!snapDoc.exists()) return;
-            const g = snapDoc.data();
+            const g = { id: btn.dataset.id, ...snapDoc.data() };
+
+            if (!canManageGrade(g)) return;
 
             document.getElementById('editGradeId').value = btn.dataset.id;
             document.getElementById('gradeNameInput').value = g.name || '';
@@ -305,6 +331,12 @@ async function loadGrades() {
 
     listEl.querySelectorAll('.grade-delete').forEach((btn) => {
         btn.addEventListener('click', async () => {
+            const snapDoc = await getDoc(doc(db, 'grades', btn.dataset.id));
+            if (!snapDoc.exists()) return;
+            const g = { id: btn.dataset.id, ...snapDoc.data() };
+
+            if (!canManageGrade(g)) return;
+
             await deleteDoc(doc(db, 'grades', btn.dataset.id));
             await loadGrades();
         });
@@ -323,7 +355,25 @@ function initCreateGrade() {
     const btn = document.getElementById('createGradeBtn');
     const cancelBtn = document.getElementById('cancelEditGradeBtn');
     const categoryInput = document.getElementById('gradeCategoryInput');
+    const serverInput = document.getElementById('gradeServerInput');
     if (!btn) return;
+
+    // Restreint les catégories/serveurs selon les permissions
+    if (!isHighAdmin()) {
+        if (categoryInput) {
+            Array.from(categoryInput.options).forEach((opt) => {
+                if (normalize(opt.value) === 'haute administration') opt.disabled = true;
+            });
+            categoryInput.value = 'Staffs Serveurs';
+        }
+        const servers = getCreatableServers();
+        if (serverInput && servers.length) {
+            Array.from(serverInput.options).forEach((opt) => {
+                if (!servers.includes(normalize(opt.value))) opt.disabled = true;
+            });
+            serverInput.value = servers[0];
+        }
+    }
 
     categoryInput?.addEventListener('change', toggleServerField);
     toggleServerField();
@@ -341,9 +391,7 @@ function initCreateGrade() {
         const name = document.getElementById('gradeNameInput').value.trim();
         const color = document.getElementById('gradeColorInput').value || '#2563eb';
         const category = categoryInput?.value || 'Staffs Serveurs';
-        const server = category === 'Staffs Serveurs'
-            ? (document.getElementById('gradeServerInput')?.value || 'azur')
-            : null;
+        const server = category === 'Staffs Serveurs' ? (serverInput?.value || 'azur') : null;
         const permissions = Array.from(
             document.querySelectorAll('#gradePermissionsBox input[type="checkbox"]:checked')
         ).map((cb) => cb.value);
@@ -355,6 +403,24 @@ function initCreateGrade() {
             return;
         }
 
+        if (editId) {
+            const snapDoc = await getDoc(doc(db, 'grades', editId));
+            if (snapDoc.exists()) {
+                const existing = { id: editId, ...snapDoc.data() };
+                if (!canManageGrade(existing)) {
+                    msg.textContent = 'Vous ne pouvez pas modifier ce grade.';
+                    msg.style.color = '#dc2626';
+                    return;
+                }
+            }
+        } else {
+            if (!canCreateGrade(category, server)) {
+                msg.textContent = 'Vous ne pouvez pas créer ce grade.';
+                msg.style.color = '#dc2626';
+                return;
+            }
+        }
+
         try {
             const id = editId || name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
             const existing = await getDoc(doc(db, 'grades', id));
@@ -362,7 +428,6 @@ function initCreateGrade() {
                 ? existing.data().order
                 : null;
 
-            // Si nouveau : on met en bas de sa catégorie
             let order = existingOrder;
             if (order === null) {
                 const grades = await loadAllGrades();
@@ -442,8 +507,14 @@ async function loadMembers(filter = '') {
             avatarHtml = `<img src="${headUrl}" alt="${m.pseudo}">`;
         }
 
-        // Filtre les grades que l'utilisateur courant peut attribuer
+        // Grades attribuables strictement inférieurs
         const assignable = allGrades.filter((g) => canAssignGrade(g));
+        // Grades retirables : seulement ceux qu'on peut gérer
+        const removable = (m.grades || []).filter((gName) => {
+            const target = allGrades.find((g) => normalize(g.name) === normalize(gName));
+            if (!target) return false;
+            return canManageGrade(target);
+        });
 
         const row = document.createElement('div');
         row.className = 'member-row';
@@ -458,13 +529,14 @@ async function loadMembers(filter = '') {
             <div class="member-right">
                 <div class="member-grades">
                     ${(m.grades || [])
-                        .map(
-                            (g) => `
+                        .map((g) => {
+                            const canRemove = removable.includes(g);
+                            return `
                         <span class="member-grade-tag">
                             ${g}
-                            <button class="member-grade-remove" data-member="${m.id}" data-grade="${g}" type="button">×</button>
-                        </span>`
-                        )
+                            ${canRemove ? `<button class="member-grade-remove" data-member="${m.id}" data-grade="${g}" type="button">×</button>` : ''}
+                        </span>`;
+                        })
                         .join('')}
                 </div>
                 <button class="member-menu-btn" type="button">⋮</button>
@@ -540,7 +612,7 @@ function initMemberSearch() {
 
 // ===== ARTICLES =====
 async function initArticlesPage() {
-    if (!hasPermission('create article') && !hasPermission('manage articles')) return;
+    if (!isHighAdmin() && !hasPermission('create article') && !hasPermission('manage articles')) return;
 
     await loadArticlesList();
 
@@ -548,99 +620,3 @@ async function initArticlesPage() {
     publishBtn?.addEventListener('click', async () => {
         const editId = document.getElementById('editArticleId')?.value || '';
         const title = document.getElementById('articleTitle').value.trim();
-        const category = document.getElementById('articleCategory').value;
-        const excerpt = document.getElementById('articleExcerpt').value.trim();
-        const fullCode = document.getElementById('articleFullCode').value.trim();
-        const msg = document.getElementById('articleMsg');
-
-        if (!title || !excerpt || !fullCode) {
-            msg.textContent = 'Titre, résumé et contenu obligatoires.';
-            msg.style.color = '#dc2626';
-            return;
-        }
-
-        try {
-            const id = editId || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-            await setDoc(doc(db, 'articles', id), {
-                id,
-                title,
-                category,
-                excerpt,
-                content: fullCode,
-                image: '/assets/img/GalactiqueUpdateMJ.png',
-                author: adminCache.profile.pseudo || 'Lumalia',
-                authorId: adminCache.profileId || '',
-                readTime: '3 min',
-                views: 0,
-                comments: 0,
-                date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }),
-                createdAt: new Date().toISOString()
-            }, { merge: true });
-
-            msg.textContent = editId ? 'Article modifié !' : 'Article publié !';
-            msg.style.color = '#16a34a';
-
-            document.getElementById('editArticleId').value = '';
-            document.getElementById('articleTitle').value = '';
-            document.getElementById('articleExcerpt').value = '';
-            document.getElementById('articleFullCode').value = '';
-            await loadArticlesList();
-        } catch (err) {
-            console.error(err);
-            msg.textContent = 'Erreur lors de la publication.';
-            msg.style.color = '#dc2626';
-        }
-    });
-}
-
-async function loadArticlesList() {
-    const listEl = document.getElementById('articlesList');
-    if (!listEl) return;
-
-    const snap = await getDocs(collection(db, 'articles'));
-    if (snap.empty) {
-        listEl.innerHTML = '<p class="admin-empty">Aucun article publié.</p>';
-        return;
-    }
-
-    listEl.innerHTML = '';
-    snap.forEach((d) => {
-        const a = d.data();
-        const row = document.createElement('div');
-        row.className = 'grade-row';
-        row.innerHTML = `
-            <div class="grade-meta">
-                <strong>${a.title || d.id}</strong>
-                <span class="grade-sub">${a.category || ''} · ${a.date || ''} · par ${a.author || ''}</span>
-            </div>
-            <div class="grade-actions">
-                <a class="grade-edit" href="/actualites/article/?id=${encodeURIComponent(a.id || d.id)}" target="_blank">Voir</a>
-                <button class="grade-edit" data-edit="${d.id}" type="button">Modifier</button>
-                <button class="grade-delete" data-del="${d.id}" type="button">Supprimer</button>
-            </div>
-        `;
-        listEl.appendChild(row);
-    });
-
-    listEl.querySelectorAll('[data-edit]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            const snapDoc = await getDoc(doc(db, 'articles', btn.dataset.edit));
-            if (!snapDoc.exists()) return;
-            const a = snapDoc.data();
-
-            document.getElementById('editArticleId').value = btn.dataset.edit;
-            document.getElementById('articleTitle').value = a.title || '';
-            document.getElementById('articleCategory').value = a.category || 'Mise à jour';
-            document.getElementById('articleExcerpt').value = a.excerpt || '';
-            document.getElementById('articleFullCode').value = a.content || '';
-        });
-    });
-
-    listEl.querySelectorAll('[data-del]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            if (!confirm('Supprimer cet article ?')) return;
-            await deleteDoc(doc(db, 'articles', btn.dataset.del));
-            await loadArticlesList();
-        });
-    });
-}
