@@ -48,7 +48,6 @@ export async function getProfileByIdOrEmail(user) {
     return found;
 }
 
-// Charge les grades triés : Haute Administration d'abord, puis Staffs Serveurs, puis par order
 export async function loadAllGrades() {
     const snap = await getDocs(collection(db, 'grades'));
     const list = [];
@@ -99,7 +98,36 @@ export async function computeUserPermissions(profileData) {
     return perms;
 }
 
-// Retourne l'order le plus petit (donc le plus haut) parmi les grades du joueur
+export function hasPermission(perm) {
+    if (adminCache.permissions.has('*')) return true;
+    return adminCache.permissions.has(normalize(perm));
+}
+
+export function isHighAdmin() {
+    return adminCache.permissions.has('*');
+}
+
+// Renvoie la liste des serveurs pour lesquels l'utilisateur a "grade create <serveur>"
+export function getCreatableServers() {
+    const servers = new Set();
+    adminCache.permissions.forEach((p) => {
+        if (p.startsWith('grade create ')) {
+            servers.add(p.replace('grade create ', '').trim());
+        }
+    });
+    return Array.from(servers);
+}
+
+export function hasAnyAdminAccess() {
+    return (
+        adminCache.config.viewAdminPanel ||
+        adminCache.permissions.has('*') ||
+        adminCache.permissions.has('view admin panel') ||
+        adminCache.profile?.admin === true
+    );
+}
+
+// Renvoie l'order le plus petit (donc le grade le plus haut) de l'utilisateur
 export function getUserTopOrder() {
     let top = 999;
     const rawGrades = adminCache.profile?.grades || [];
@@ -114,48 +142,99 @@ export function getUserTopOrder() {
     return top;
 }
 
-export function canAssignGrade(targetGrade) {
-    if (hasPermission('*')) return true;
-    const myTop = getUserTopOrder();
+// Vérifie si l'utilisateur peut gérer (modifier / supprimer / déplacer) un grade donné
+export function canManageGrade(targetGrade) {
+    if (!targetGrade) return false;
+    if (isHighAdmin()) return true;
+
+    const targetCat = normalize(targetGrade.category);
+    const userTop = getUserTopOrder();
     const targetOrd = typeof targetGrade.order === 'number' ? targetGrade.order : 999;
-    // On ne peut attribuer qu'un grade strictement plus bas (order plus grand)
-    return targetOrd > myTop;
+
+    // Impossible de toucher à la Haute Administration sans être High Admin
+    if (targetCat === 'haute administration') return false;
+
+    // Impossible de toucher à un grade supérieur ou égal à son propre niveau
+    if (targetOrd <= userTop) return false;
+
+    // Impossible de toucher à son propre grade (même nom)
+    const myGrades = (adminCache.profile?.grades || []).map(normalize);
+    if (myGrades.includes(normalize(targetGrade.name)) || myGrades.includes(normalize(targetGrade.id))) {
+        return false;
+    }
+
+    // Pour un grade Staffs Serveurs, il faut manage grades ou grade create <serveur>
+    if (hasPermission('manage grades')) return true;
+    if (targetGrade.server && hasPermission(`grade create ${normalize(targetGrade.server)}`)) return true;
+
+    return false;
 }
 
-export function hasPermission(perm) {
-    if (adminCache.permissions.has('*')) return true;
-    return adminCache.permissions.has(normalize(perm));
+// Vérifie si l'utilisateur peut CRÉER un grade avec la catégorie et le serveur donnés
+export function canCreateGrade(category, server) {
+    if (isHighAdmin()) return true;
+
+    // Sans être High Admin, on ne peut pas créer de grade Haute Administration
+    if (normalize(category) === 'haute administration') return false;
+
+    // Création Staffs Serveurs autorisée si manage grades OU grade create <serveur>
+    if (hasPermission('manage grades')) return true;
+    if (server && hasPermission(`grade create ${normalize(server)}`)) return true;
+
+    return false;
 }
 
-export function hasAnyAdminAccess() {
-    return (
-        adminCache.config.viewAdminPanel ||
-        adminCache.permissions.has('*') ||
-        adminCache.permissions.has('view admin panel') ||
-        adminCache.profile?.admin === true
-    );
+// Vérifie si l'utilisateur peut attribuer un grade à un membre
+export function canAssignGrade(targetGrade) {
+    if (!targetGrade) return false;
+    if (isHighAdmin()) return true;
+
+    const targetCat = normalize(targetGrade.category);
+    if (targetCat === 'haute administration') return false;
+
+    const userTop = getUserTopOrder();
+    const targetOrd = typeof targetGrade.order === 'number' ? targetGrade.order : 999;
+
+    // On ne peut attribuer qu'un grade strictement plus bas que le sien
+    if (targetOrd <= userTop) return false;
+
+    // Et uniquement si on a manage members ou manage grades
+    if (hasPermission('manage members') || hasPermission('manage grades')) return true;
+
+    return false;
 }
 
-// Renvoie la permission manquante pour la page courante, ou null si OK
+// Indique si l'utilisateur peut déplacer les grades (réordonner)
+export function canReorderGrades() {
+    return isHighAdmin();
+}
+
+// Permission manquante pour la page courante
 export function getMissingPermissionForCurrentPage() {
     const p = window.location.pathname;
 
     if (!hasAnyAdminAccess()) return 'view admin panel';
 
     if (p.includes('/admin/grade')) {
-        if (hasPermission('manage grades') || hasPermission('grade create azur') || hasPermission('*')) return null;
+        if (
+            isHighAdmin() ||
+            hasPermission('manage grades') ||
+            getCreatableServers().length > 0
+        ) {
+            return null;
+        }
         return 'manage grades';
     }
     if (p.includes('/admin/members')) {
-        if (hasPermission('manage members') || hasPermission('manage grades') || hasPermission('*')) return null;
+        if (isHighAdmin() || hasPermission('manage members') || hasPermission('manage grades')) return null;
         return 'manage members';
     }
     if (p.includes('/admin/articles')) {
-        if (hasPermission('create article') || hasPermission('manage articles') || hasPermission('*')) return null;
+        if (isHighAdmin() || hasPermission('create article') || hasPermission('manage articles')) return null;
         return 'create article';
     }
     if (p.includes('/admin/reserve')) {
-        if (hasPermission('*') || hasPermission('manage grades')) return null;
+        if (isHighAdmin() || hasPermission('manage grades')) return null;
         return 'manage grades';
     }
     return null;
