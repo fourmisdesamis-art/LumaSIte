@@ -137,7 +137,6 @@ body.admin-body {
     min-height: 100vh;
 }
 
-/* Sidebar */
 .admin-sidebar {
     width: 250px;
     background: #fff;
@@ -218,8 +217,8 @@ body.admin-body {
     font-weight: 700;
 }
 
-.link-icon {
-    font-size: 0.95rem;
+.sidebar-link svg {
+    flex-shrink: 0;
 }
 
 .sidebar-bottom {
@@ -228,7 +227,9 @@ body.admin-body {
 }
 
 .sidebar-back {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: 0.8rem;
     color: #475569;
     text-decoration: none;
@@ -292,7 +293,6 @@ body.admin-body {
     text-overflow: ellipsis;
 }
 
-/* Main */
 .admin-main {
     flex: 1;
     margin-left: 250px;
@@ -353,9 +353,11 @@ body.admin-body {
 .topbar-icon {
     background: none;
     border: none;
-    font-size: 1rem;
     cursor: pointer;
     color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .topbar-profile {
@@ -441,7 +443,6 @@ body.admin-body {
     margin-bottom: 14px;
 }
 
-/* Accueil admin */
 .admin-welcome {
     background: #fff;
     border: 1px solid #e2e8f0;
@@ -492,7 +493,9 @@ body.admin-body {
 }
 
 .welcome-icon {
-    font-size: 1.3rem;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
 }
 
 .welcome-card strong {
@@ -505,7 +508,6 @@ body.admin-body {
     color: #64748b;
 }
 
-/* Permission toggle */
 .permission-row {
     display: flex;
     justify-content: space-between;
@@ -572,15 +574,14 @@ body.admin-body {
     gap: 20px;
 }
 
-.form-row {
+.form-col {
     display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 12px;
 }
 
-.form-row input {
-    flex: 1;
-    min-width: 140px;
+.form-col input[type="text"],
+.form-col select {
     height: 40px;
     padding: 0 12px;
     border-radius: 10px;
@@ -591,9 +592,50 @@ body.admin-body {
     outline: none;
 }
 
-.form-row input:focus {
+.form-col input[type="text"]:focus,
+.form-col select:focus {
     border-color: #2563eb;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.color-palette {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.color-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.color-dot.selected {
+    border-color: #0f172a;
+    transform: scale(1.1);
+}
+
+.perm-checks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: #334155;
+}
+
+.perm-checks label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 .btn-blue-solid {
@@ -625,10 +667,18 @@ body.admin-body {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     padding: 10px 12px;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     background: #fbfdff;
+    flex-wrap: wrap;
+}
+
+.grade-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .grade-pill {
@@ -638,6 +688,25 @@ body.admin-body {
     border-radius: 999px;
     background: #e0edff;
     color: #1d4ed8;
+}
+
+.grade-sub {
+    font-size: 0.72rem;
+    color: #64748b;
+}
+
+.grade-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.grade-edit {
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .grade-delete {
@@ -736,12 +805,29 @@ body.admin-body {
 }
 
 .member-grade-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-size: 0.7rem;
     font-weight: 800;
     padding: 3px 8px;
     border-radius: 999px;
     background: #e0edff;
     color: #1d4ed8;
+}
+
+.member-grade-remove {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.8rem;
+    line-height: 1;
+}
+
+.member-grade-remove:hover {
+    color: #dc2626;
 }
 
 .member-menu-btn {
@@ -813,6 +899,7 @@ body.admin-body {
     min-height: 18px;
 }
 
+/* Mobile */
 @media (max-width: 960px) {
     .admin-sidebar {
         position: relative;
@@ -820,6 +907,7 @@ body.admin-body {
         height: auto;
         border-right: none;
         border-bottom: 1px solid #e6ecf5;
+        padding: 14px;
     }
     .admin-shell {
         flex-direction: column;
@@ -827,8 +915,33 @@ body.admin-body {
     .admin-main {
         margin-left: 0;
     }
+    .admin-topbar {
+        padding: 0 14px;
+    }
+    .topbar-search {
+        width: 100%;
+        max-width: none;
+    }
+    .admin-content-area {
+        padding: 20px 16px 50px;
+    }
     .grades-layout,
     .welcome-cards {
         grid-template-columns: 1fr;
+    }
+    .perm-checks {
+        grid-template-columns: 1fr;
+    }
+    .member-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .member-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .member-menu {
+        right: 8px;
+        left: 8px;
     }
 }
