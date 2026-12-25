@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin — Articles</title>
     <link rel="icon" type="image/png" href="/assets/img/logoluma.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
@@ -98,17 +96,13 @@
                     <div class="section-heading">
                         <span class="kicker">PUBLICATION</span>
                         <h2>Articles</h2>
-                        <p>Crée un nouvel article pour la page Actualités de Lumalia.</p>
+                        <p>Crée, modifie ou supprime les articles de la page Actualités.</p>
                     </div>
 
-                    <div id="articleDenied" class="admin-card" style="display:none;">
-                        <h3>Permission requise</h3>
-                        <p>Vous n'avez pas la permission <strong>create article</strong>.</p>
-                    </div>
-
-                    <div id="articleFormBox" class="admin-card" style="display:none;">
+                    <div id="articleFormBox" class="admin-card">
+                        <input type="hidden" id="editArticleId" value="">
                         <div class="article-mode-switch">
-                            <button type="button" id="modeSimpleBtn" class="mode-btn active">Éditeur simple (texte + image)</button>
+                            <button type="button" id="modeSimpleBtn" class="mode-btn active">Éditeur simple</button>
                             <button type="button" id="modeCodeBtn" class="mode-btn">HTML / CSS / JS</button>
                         </div>
 
@@ -139,11 +133,18 @@
                             <p class="save-msg" id="articleMsg"></p>
                         </div>
                     </div>
+
+                    <div class="admin-card">
+                        <h3>Articles publiés</h3>
+                        <div class="grades-list" id="articlesList">
+                            <p class="admin-empty">Chargement...</p>
+                        </div>
+                    </div>
                 </section>
             </main>
         </div>
     </div>
 
-    <script type="module" src="/assets/js/admin.js?v=10"></script>
+    <script type="module" src="/assets/js/admin.js?v=11"></script>
 </body>
 </html>
