@@ -48,10 +48,21 @@ export async function getProfileByIdOrEmail(user) {
     return found;
 }
 
+// Charge les grades triés : Haute Administration d'abord, puis Staffs Serveurs, puis par order
 export async function loadAllGrades() {
     const snap = await getDocs(collection(db, 'grades'));
     const list = [];
     snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+
+    list.sort((a, b) => {
+        const catA = normalize(a.category) === 'haute administration' ? 0 : 1;
+        const catB = normalize(b.category) === 'haute administration' ? 0 : 1;
+        if (catA !== catB) return catA - catB;
+        const ordA = typeof a.order === 'number' ? a.order : 999;
+        const ordB = typeof b.order === 'number' ? b.order : 999;
+        return ordA - ordB;
+    });
+
     adminCache.grades = list;
     return list;
 }
@@ -66,16 +77,10 @@ export async function computeUserPermissions(profileData) {
 
     const grades = adminCache.grades.length ? adminCache.grades : await loadAllGrades();
 
-    console.log('Comparaison grades :', {
-        gradesDuProfil: userGradeNames,
-        gradesFirestore: grades.map((g) => ({ id: g.id, name: g.name, category: g.category }))
-    });
-
     for (const g of grades) {
         const gName = normalize(g.name);
         const gId = normalize(g.id);
         const match = userGradeNames.includes(gName) || userGradeNames.includes(gId);
-
         if (!match) continue;
 
         if (normalize(g.category) === 'haute administration') {
@@ -83,10 +88,7 @@ export async function computeUserPermissions(profileData) {
         }
 
         (g.permissions || []).forEach((p) => perms.add(normalize(p)));
-
-        if (g.server) {
-            perms.add(`grade create ${normalize(g.server)}`);
-        }
+        if (g.server) perms.add(`grade create ${normalize(g.server)}`);
     }
 
     (profileData.permissions || []).forEach((p) => perms.add(normalize(p)));
@@ -95,6 +97,29 @@ export async function computeUserPermissions(profileData) {
     (adminCache.config.permissions || []).forEach((p) => perms.add(normalize(p)));
 
     return perms;
+}
+
+// Retourne l'order le plus petit (donc le plus haut) parmi les grades du joueur
+export function getUserTopOrder() {
+    let top = 999;
+    const rawGrades = adminCache.profile?.grades || [];
+    const names = (Array.isArray(rawGrades) ? rawGrades : [rawGrades]).map(normalize);
+
+    for (const g of adminCache.grades) {
+        if (names.includes(normalize(g.name)) || names.includes(normalize(g.id))) {
+            const ord = typeof g.order === 'number' ? g.order : 999;
+            if (ord < top) top = ord;
+        }
+    }
+    return top;
+}
+
+export function canAssignGrade(targetGrade) {
+    if (hasPermission('*')) return true;
+    const myTop = getUserTopOrder();
+    const targetOrd = typeof targetGrade.order === 'number' ? targetGrade.order : 999;
+    // On ne peut attribuer qu'un grade strictement plus bas (order plus grand)
+    return targetOrd > myTop;
 }
 
 export function hasPermission(perm) {
@@ -111,35 +136,29 @@ export function hasAnyAdminAccess() {
     );
 }
 
-export function canAccessCurrentAdminPage() {
+// Renvoie la permission manquante pour la page courante, ou null si OK
+export function getMissingPermissionForCurrentPage() {
     const p = window.location.pathname;
-    if (!hasAnyAdminAccess()) return false;
+
+    if (!hasAnyAdminAccess()) return 'view admin panel';
 
     if (p.includes('/admin/grade')) {
-        return (
-            hasPermission('manage grades') ||
-            hasPermission('grade create azur') ||
-            hasPermission('*')
-        );
+        if (hasPermission('manage grades') || hasPermission('grade create azur') || hasPermission('*')) return null;
+        return 'manage grades';
     }
     if (p.includes('/admin/members')) {
-        return (
-            hasPermission('manage members') ||
-            hasPermission('manage grades') ||
-            hasPermission('*')
-        );
+        if (hasPermission('manage members') || hasPermission('manage grades') || hasPermission('*')) return null;
+        return 'manage members';
     }
     if (p.includes('/admin/articles')) {
-        return (
-            hasPermission('create article') ||
-            hasPermission('manage articles') ||
-            hasPermission('*')
-        );
+        if (hasPermission('create article') || hasPermission('manage articles') || hasPermission('*')) return null;
+        return 'create article';
     }
     if (p.includes('/admin/reserve')) {
-        return hasPermission('*') || hasPermission('manage grades');
+        if (hasPermission('*') || hasPermission('manage grades')) return null;
+        return 'manage grades';
     }
-    return true;
+    return null;
 }
 
 export async function initAdminStore(user) {
@@ -156,10 +175,6 @@ export async function initAdminStore(user) {
     await loadAllGrades();
     adminCache.permissions = await computeUserPermissions(adminCache.profile);
     adminCache.loaded = true;
-
-    console.log('Profil Firestore :', adminCache.profile);
-    console.log('Grades Firestore :', adminCache.grades);
-    console.log('Permissions calculées :', Array.from(adminCache.permissions));
 
     return adminCache;
 }
