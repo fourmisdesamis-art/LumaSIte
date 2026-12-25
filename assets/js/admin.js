@@ -620,3 +620,99 @@ async function initArticlesPage() {
     publishBtn?.addEventListener('click', async () => {
         const editId = document.getElementById('editArticleId')?.value || '';
         const title = document.getElementById('articleTitle').value.trim();
+        const category = document.getElementById('articleCategory').value;
+        const excerpt = document.getElementById('articleExcerpt').value.trim();
+        const fullCode = document.getElementById('articleFullCode').value.trim();
+        const msg = document.getElementById('articleMsg');
+
+        if (!title || !excerpt || !fullCode) {
+            msg.textContent = 'Titre, résumé et contenu obligatoires.';
+            msg.style.color = '#dc2626';
+            return;
+        }
+
+        try {
+            const id = editId || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            await setDoc(doc(db, 'articles', id), {
+                id,
+                title,
+                category,
+                excerpt,
+                content: fullCode,
+                image: '/assets/img/GalactiqueUpdateMJ.png',
+                author: adminCache.profile.pseudo || 'Lumalia',
+                authorId: adminCache.profileId || '',
+                readTime: '3 min',
+                views: 0,
+                comments: 0,
+                date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }),
+                createdAt: new Date().toISOString()
+            }, { merge: true });
+
+            msg.textContent = editId ? 'Article modifié !' : 'Article publié !';
+            msg.style.color = '#16a34a';
+
+            document.getElementById('editArticleId').value = '';
+            document.getElementById('articleTitle').value = '';
+            document.getElementById('articleExcerpt').value = '';
+            document.getElementById('articleFullCode').value = '';
+            await loadArticlesList();
+        } catch (err) {
+            console.error(err);
+            msg.textContent = 'Erreur lors de la publication.';
+            msg.style.color = '#dc2626';
+        }
+    });
+}
+
+async function loadArticlesList() {
+    const listEl = document.getElementById('articlesList');
+    if (!listEl) return;
+
+    const snap = await getDocs(collection(db, 'articles'));
+    if (snap.empty) {
+        listEl.innerHTML = '<p class="admin-empty">Aucun article publié.</p>';
+        return;
+    }
+
+    listEl.innerHTML = '';
+    snap.forEach((d) => {
+        const a = d.data();
+        const row = document.createElement('div');
+        row.className = 'grade-row';
+        row.innerHTML = `
+            <div class="grade-meta">
+                <strong>${a.title || d.id}</strong>
+                <span class="grade-sub">${a.category || ''} · ${a.date || ''} · par ${a.author || ''}</span>
+            </div>
+            <div class="grade-actions">
+                <a class="grade-edit" href="/actualites/article/?id=${encodeURIComponent(a.id || d.id)}" target="_blank">Voir</a>
+                <button class="grade-edit" data-edit="${d.id}" type="button">Modifier</button>
+                <button class="grade-delete" data-del="${d.id}" type="button">Supprimer</button>
+            </div>
+        `;
+        listEl.appendChild(row);
+    });
+
+    listEl.querySelectorAll('[data-edit]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const snapDoc = await getDoc(doc(db, 'articles', btn.dataset.edit));
+            if (!snapDoc.exists()) return;
+            const a = snapDoc.data();
+
+            document.getElementById('editArticleId').value = btn.dataset.edit;
+            document.getElementById('articleTitle').value = a.title || '';
+            document.getElementById('articleCategory').value = a.category || 'Mise à jour';
+            document.getElementById('articleExcerpt').value = a.excerpt || '';
+            document.getElementById('articleFullCode').value = a.content || '';
+        });
+    });
+
+    listEl.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            if (!confirm('Supprimer cet article ?')) return;
+            await deleteDoc(doc(db, 'articles', btn.dataset.del));
+            await loadArticlesList();
+        });
+    });
+}
