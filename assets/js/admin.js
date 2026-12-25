@@ -8,10 +8,14 @@ import {
     updateDoc,
     deleteDoc,
     collection,
-    getDocs,
+    getDocs
+} from '/assets/js/firebase-config.js';
+
+import {
     arrayUnion,
     arrayRemove
-} from '/assets/js/firebase-config.js';
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
 
 const deniedEl = document.getElementById('accessDenied');
