@@ -16,6 +16,14 @@ export const adminCache = {
     loaded: false
 };
 
+export function normalize(str) {
+    return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+}
+
 export async function getProfileByIdOrEmail(user) {
     const pseudo = (user.displayName || user.email.split('@')[0]).trim().toLowerCase();
 
@@ -48,30 +56,27 @@ export async function loadAllGrades() {
     return list;
 }
 
-export function normalize(str) {
-    return String(str || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim();
-}
-
 export async function computeUserPermissions(profileData) {
     const perms = new Set();
     if (!profileData) return perms;
 
-    // 1) Grades du joueur (array ou string)
     let rawGrades = profileData.grades || [];
     if (typeof rawGrades === 'string') rawGrades = [rawGrades];
     const userGradeNames = rawGrades.map(normalize);
 
-    // 2) Charge les grades Firestore
     const grades = adminCache.grades.length ? adminCache.grades : await loadAllGrades();
+
+    console.log('Comparaison grades :', {
+        gradesDuProfil: userGradeNames,
+        gradesFirestore: grades.map((g) => ({ id: g.id, name: g.name, category: g.category }))
+    });
 
     for (const g of grades) {
         const gName = normalize(g.name);
         const gId = normalize(g.id);
-        if (!userGradeNames.includes(gName) && !userGradeNames.includes(gId)) continue;
+        const match = userGradeNames.includes(gName) || userGradeNames.includes(gId);
+
+        if (!match) continue;
 
         if (normalize(g.category) === 'haute administration') {
             perms.add('*');
@@ -84,16 +89,9 @@ export async function computeUserPermissions(profileData) {
         }
     }
 
-    // 3) Permissions directes sur le profil (secours)
     (profileData.permissions || []).forEach((p) => perms.add(normalize(p)));
-
-    // 4) admin:true
     if (profileData.admin === true) perms.add('*');
-
-    // 5) Permission globale viewAdminPanel
     if (adminCache.config.viewAdminPanel) perms.add('view admin panel');
-
-    // 6) Permissions globales stockées dans config/admin.permissions
     (adminCache.config.permissions || []).forEach((p) => perms.add(normalize(p)));
 
     return perms;
@@ -159,7 +157,7 @@ export async function initAdminStore(user) {
     adminCache.permissions = await computeUserPermissions(adminCache.profile);
     adminCache.loaded = true;
 
-    console.log('Profil :', adminCache.profile);
+    console.log('Profil Firestore :', adminCache.profile);
     console.log('Grades Firestore :', adminCache.grades);
     console.log('Permissions calculées :', Array.from(adminCache.permissions));
 
