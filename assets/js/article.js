@@ -5,6 +5,7 @@ import {
     updateDoc,
     increment
 } from '/assets/js/firebase-config.js';
+import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
 
 const params = new URLSearchParams(window.location.search);
 const id = params.get('id');
@@ -40,6 +41,24 @@ async function loadArticle() {
 
     const a = snap.data();
 
+    // Cherche l'avatar de l'auteur (tête du skin) depuis son profil
+    let authorAvatarHtml = (a.author || 'L')[0].toUpperCase();
+    try {
+        const authorId = (a.authorId || (a.author || '').toLowerCase()).trim().toLowerCase();
+        if (authorId) {
+            const authorSnap = await getDoc(doc(db, 'profiles', authorId));
+            if (authorSnap.exists()) {
+                const authorData = authorSnap.data();
+                if (authorData.activeSkin) {
+                    const headUrl = await extractHeadFromSkin(authorData.activeSkin);
+                    authorAvatarHtml = `<img src="${headUrl}" alt="${a.author || ''}" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;">`;
+                }
+            }
+        }
+    } catch (e) {
+        console.warn('Avatar auteur non chargé:', e);
+    }
+
     container.innerHTML = `
         <div class="article-tags">
             <span class="tag">Java</span>
@@ -48,7 +67,7 @@ async function loadArticle() {
         <h1>${a.title || ''}</h1>
         <div class="article-meta-row">
             <div class="article-author">
-                <div class="author-avatar">${(a.author || 'L')[0].toUpperCase()}</div>
+                <div class="author-avatar">${authorAvatarHtml}</div>
                 <div>
                     <strong>${a.author || 'Lumalia'}</strong>
                     <span>Auteur</span>
