@@ -6,7 +6,6 @@ import {
     getDocs
 } from '/assets/js/firebase-config.js';
 
-// Cache local pour éviter de recharger à chaque navigation
 export const adminCache = {
     user: null,
     profile: null,
@@ -49,36 +48,44 @@ export async function loadAllGrades() {
     return list;
 }
 
-// Calcule toutes les permissions d'un profil à partir de ses grades
+// Calcule toutes les permissions à partir des grades du profil + admin:true
 export async function computeUserPermissions(profileData) {
     const perms = new Set();
-
     if (!profileData) return perms;
 
-    const userGradeNames = profileData.grades || [];
+    const userGradeNames = (profileData.grades || []).map((g) => String(g).toLowerCase());
     const grades = adminCache.grades.length ? adminCache.grades : await loadAllGrades();
 
     for (const g of grades) {
-        if (userGradeNames.includes(g.name)) {
-            // Si grade Haute Administration → toutes les permissions
-            if (g.category === 'Haute Administration') {
-                perms.add('*');
-            }
-            (g.permissions || []).forEach((p) => perms.add(p));
-            // Permission spéciale création de grades pour un serveur
-            if (g.server) {
-                perms.add(`grade create ${g.server.toLowerCase()}`);
-            }
+        const gName = String(g.name || '').toLowerCase();
+        if (!userGradeNames.includes(gName)) continue;
+
+        // Catégorie Haute Administration => toutes les permissions
+        if ((g.category || '').toLowerCase() === 'haute administration') {
+            perms.add('*');
+        }
+
+        (g.permissions || []).forEach((p) => perms.add(String(p).toLowerCase()));
+
+        // Permission automatique liée au serveur (ex: grade create azur)
+        if (g.server) {
+            perms.add(`grade create ${String(g.server).toLowerCase()}`);
         }
     }
 
     if (profileData.admin) perms.add('*');
+
+    // viewAdminPanel global donne accès à view admin panel
+    if (adminCache.config.viewAdminPanel) {
+        perms.add('view admin panel');
+    }
+
     return perms;
 }
 
 export function hasPermission(perm) {
     if (adminCache.permissions.has('*')) return true;
-    return adminCache.permissions.has(perm);
+    return adminCache.permissions.has(String(perm).toLowerCase());
 }
 
 export function hasAnyAdminAccess() {
@@ -87,6 +94,42 @@ export function hasAnyAdminAccess() {
         adminCache.permissions.has('*') ||
         adminCache.permissions.has('view admin panel')
     );
+}
+
+// Vérifie si l'utilisateur peut voir la page admin actuelle, sinon bloque
+export function canAccessCurrentAdminPage() {
+    const p = window.location.pathname;
+    if (!hasAnyAdminAccess()) return false;
+
+    if (p.includes('/admin/grade')) {
+        return (
+            hasPermission('manage grades') ||
+            hasPermission('grade create azur') ||
+            hasPermission('*')
+        );
+    }
+
+    if (p.includes('/admin/members')) {
+        return (
+            hasPermission('manage members') ||
+            hasPermission('manage grades') ||
+            hasPermission('*')
+        );
+    }
+
+    if (p.includes('/admin/articles')) {
+        return (
+            hasPermission('create article') ||
+            hasPermission('manage articles') ||
+            hasPermission('*')
+        );
+    }
+
+    if (p.includes('/admin/reserve')) {
+        return hasPermission('*') || hasPermission('manage grades');
+    }
+
+    return true;
 }
 
 export async function initAdminStore(user) {
