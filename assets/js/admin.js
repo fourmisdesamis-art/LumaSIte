@@ -18,6 +18,7 @@ import {
     adminCache,
     hasPermission,
     hasAnyAdminAccess,
+    canAccessCurrentAdminPage,
     loadAllGrades
 } from '/assets/js/admin-store.js';
 
@@ -27,7 +28,7 @@ const path = window.location.pathname;
 
 document.getElementById('backBtn')?.addEventListener('click', () => window.history.back());
 
-// Précharge les autres pages admin pour navigation instantanée
+// Préchargement instantané des autres pages admin
 ['/admin/', '/admin/reserve/', '/admin/grade/', '/admin/members/', '/admin/articles/'].forEach((href) => {
     if (!path.startsWith(href)) {
         const link = document.createElement('link');
@@ -45,7 +46,7 @@ onAuthStateChanged(auth, async (user) => {
 
     await initAdminStore(user);
 
-    if (!hasAnyAdminAccess()) {
+    if (!hasAnyAdminAccess() || !canAccessCurrentAdminPage()) {
         if (appEl) appEl.style.display = 'none';
         if (deniedEl) deniedEl.style.display = 'flex';
         return;
@@ -54,7 +55,6 @@ onAuthStateChanged(auth, async (user) => {
     if (appEl) appEl.style.display = 'flex';
     if (deniedEl) deniedEl.style.display = 'none';
 
-    // Infos utilisateur
     const pseudo = adminCache.profile.pseudo || user.displayName || user.email.split('@')[0];
     document.getElementById('sidebarPseudo').textContent = pseudo;
     document.getElementById('sidebarEmail').textContent = user.email;
@@ -73,7 +73,6 @@ onAuthStateChanged(auth, async (user) => {
         });
     }
 
-    // Recherche globale
     const globalSearch = document.getElementById('globalSearch');
     if (globalSearch) {
         globalSearch.addEventListener('keydown', (e) => {
@@ -89,7 +88,6 @@ onAuthStateChanged(auth, async (user) => {
         });
     }
 
-    // Route selon URL
     if (path.includes('/admin/reserve')) initReserved();
     else if (path.includes('/admin/grade')) {
         initColorPalette();
@@ -103,7 +101,7 @@ onAuthStateChanged(auth, async (user) => {
         await loadMembers(initialQ);
         initMemberSearch();
     } else if (path.includes('/admin/articles')) {
-        initArticlesPage();
+        await initArticlesPage();
     }
 });
 
@@ -127,6 +125,9 @@ function initReserved() {
         try {
             await setDoc(doc(db, 'config', 'admin'), { viewAdminPanel: current }, { merge: true });
             adminCache.config.viewAdminPanel = current;
+            if (current) adminCache.permissions.add('view admin panel');
+            else adminCache.permissions.delete('view admin panel');
+
             updateUI();
             if (msg) {
                 msg.textContent = current
@@ -270,14 +271,19 @@ function initCreateGrade() {
 
         try {
             const id = editId || name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-            await setDoc(doc(db, 'grades', id), {
+            const dataToSave = {
                 name,
                 color,
                 category,
                 server,
                 permissions,
                 createdAt: new Date().toISOString()
-            }, { merge: true });
+            };
+            if (server) {
+                dataToSave.permissions = Array.from(new Set([...permissions, `grade create ${server.toLowerCase()}`]));
+            }
+
+            await setDoc(doc(db, 'grades', id), dataToSave, { merge: true });
 
             msg.textContent = editId ? 'Grade modifié.' : 'Grade créé.';
             msg.style.color = '#16a34a';
@@ -428,20 +434,10 @@ function initMemberSearch() {
     });
 }
 
-// ===== ARTICLES =====
-function initArticlesPage() {
-    const canCreate = hasPermission('create article') || hasPermission('*');
-    const deniedBox = document.getElementById('articleDenied');
-    const formBox = document.getElementById('articleFormBox');
-
-    if (!canCreate) {
-        if (deniedBox) deniedBox.style.display = 'block';
-        if (formBox) formBox.style.display = 'none';
-        return;
-    }
-
-    if (deniedBox) deniedBox.style.display = 'none';
-    if (formBox) formBox.style.display = 'block';
+// ===== ARTICLES (création, édition, suppression, un seul bloc HTML/CSS/JS) =====
+async function initArticlesPage() {
+    const canManage = hasPermission('create article') || hasPermission('manage articles');
+    if (!canManage) return;
 
     const modeSimpleBtn = document.getElementById('modeSimpleBtn');
     const modeCodeBtn = document.getElementById('modeCodeBtn');
@@ -462,8 +458,12 @@ function initArticlesPage() {
         simpleFields.style.display = 'none';
     });
 
+    // Charge la liste des articles existants avec Modifier / Supprimer
+    await loadArticlesList();
+
     const publishBtn = document.getElementById('publishArticleBtn');
     publishBtn?.addEventListener('click', async () => {
+        const editId = document.getElementById('editArticleId')?.value || '';
         const title = document.getElementById('articleTitle').value.trim();
         const category = document.getElementById('articleCategory').value;
         const excerpt = document.getElementById('articleExcerpt').value.trim();
@@ -482,11 +482,19 @@ function initArticlesPage() {
             const html = document.getElementById('codeHtml').value;
             const css = document.getElementById('codeCss').value;
             const js = document.getElementById('codeJs').value;
+
+            // Un seul bloc complet avec style + html + script
             content = `
-                <style>${css}</style>
-                ${html}
-                <script>${js}<\/script>
-            `;
+<div class="article-custom-block">
+<style>
+${css}
+</style>
+${html}
+<script>
+${js}
+<\/script>
+</div>
+`;
         }
 
         if (!title || !excerpt) {
@@ -496,7 +504,7 @@ function initArticlesPage() {
         }
 
         try {
-            const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            const id = editId || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
             await setDoc(doc(db, 'articles', id), {
                 id,
                 title,
@@ -505,19 +513,87 @@ function initArticlesPage() {
                 content,
                 image: image || '/assets/img/GalactiqueUpdateMJ.png',
                 author: adminCache.profile.pseudo || 'Lumalia',
+                authorId: adminCache.profileId || '',
                 readTime: '3 min',
                 views: 0,
                 comments: 0,
                 date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }),
                 createdAt: new Date().toISOString()
-            });
+            }, { merge: true });
 
-            msg.textContent = 'Article publié !';
+            msg.textContent = editId ? 'Article modifié !' : 'Article publié !';
             msg.style.color = '#16a34a';
+
+            document.getElementById('editArticleId').value = '';
+            document.getElementById('articleTitle').value = '';
+            document.getElementById('articleExcerpt').value = '';
+            await loadArticlesList();
         } catch (err) {
             console.error(err);
             msg.textContent = 'Erreur lors de la publication.';
             msg.style.color = '#dc2626';
         }
+    });
+}
+
+async function loadArticlesList() {
+    const listEl = document.getElementById('articlesList');
+    if (!listEl) return;
+
+    const snap = await getDocs(collection(db, 'articles'));
+    if (snap.empty) {
+        listEl.innerHTML = '<p class="admin-empty">Aucun article publié.</p>';
+        return;
+    }
+
+    listEl.innerHTML = '';
+    snap.forEach((d) => {
+        const a = d.data();
+        const row = document.createElement('div');
+        row.className = 'grade-row';
+        row.innerHTML = `
+            <div class="grade-meta">
+                <strong>${a.title || d.id}</strong>
+                <span class="grade-sub">${a.category || ''} · ${a.date || ''} · par ${a.author || ''}</span>
+            </div>
+            <div class="grade-actions">
+                <a class="grade-edit" href="/actualites/article/?id=${encodeURIComponent(a.id || d.id)}" target="_blank">Voir</a>
+                <button class="grade-edit" data-edit="${d.id}" type="button">Modifier</button>
+                <button class="grade-delete" data-del="${d.id}" type="button">Supprimer</button>
+            </div>
+        `;
+        listEl.appendChild(row);
+    });
+
+    listEl.querySelectorAll('[data-edit]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const snapDoc = await getDoc(doc(db, 'articles', btn.dataset.edit));
+            if (!snapDoc.exists()) return;
+            const a = snapDoc.data();
+
+            document.getElementById('editArticleId').value = btn.dataset.edit;
+            document.getElementById('articleTitle').value = a.title || '';
+            document.getElementById('articleCategory').value = a.category || 'Mise à jour';
+            document.getElementById('articleExcerpt').value = a.excerpt || '';
+
+            // Si le contenu contient un bloc custom, on repasse en mode HTML/CSS/JS
+            if ((a.content || '').includes('article-custom-block')) {
+                document.getElementById('modeCodeBtn')?.click();
+                const matchHtml = a.content.match(/<style>[\s\S]*?<\/style>([\s\S]*)<script>/);
+                if (matchHtml) document.getElementById('codeHtml').value = matchHtml[1].trim();
+            } else {
+                document.getElementById('modeSimpleBtn')?.click();
+                document.getElementById('simpleText').value = (a.content || '').replace(/<\/?p>/g, '\n').trim();
+                document.getElementById('simpleImage').value = a.image || '';
+            }
+        });
+    });
+
+    listEl.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            if (!confirm('Supprimer cet article ?')) return;
+            await deleteDoc(doc(db, 'articles', btn.dataset.del));
+            await loadArticlesList();
+        });
     });
 }
