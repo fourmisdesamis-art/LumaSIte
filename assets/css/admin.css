@@ -945,3 +945,28 @@ body.admin-body {
         left: 8px;
     }
 }
+
+/* Switch de mode pour Articles */
+.article-mode-switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.mode-btn {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid #dbe3f0;
+    background: #fff;
+    color: #334155;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.mode-btn.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
