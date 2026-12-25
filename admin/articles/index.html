@@ -101,11 +101,6 @@
 
                     <div id="articleFormBox" class="admin-card">
                         <input type="hidden" id="editArticleId" value="">
-                        <div class="article-mode-switch">
-                            <button type="button" id="modeSimpleBtn" class="mode-btn active">Éditeur simple</button>
-                            <button type="button" id="modeCodeBtn" class="mode-btn">HTML / CSS / JS</button>
-                        </div>
-
                         <div class="form-col">
                             <input type="text" id="articleTitle" placeholder="Titre de l'article">
                             <select id="articleCategory">
@@ -116,16 +111,8 @@
                             </select>
                             <textarea id="articleExcerpt" rows="2" placeholder="Résumé court pour la carte..."></textarea>
 
-                            <div id="simpleFields" class="form-col">
-                                <textarea id="simpleText" rows="6" placeholder="Texte de l'article..."></textarea>
-                                <input type="text" id="simpleImage" placeholder="URL de l'image (ex: /assets/img/GalactiqueUpdateMJ.png)">
-                            </div>
-
-                            <div id="codeFields" class="form-col" style="display:none;">
-                                <textarea id="codeHtml" rows="5" placeholder="HTML (tu peux mettre <img src='...'> où tu veux)"></textarea>
-                                <textarea id="codeCss" rows="3" placeholder="CSS"></textarea>
-                                <textarea id="codeJs" rows="3" placeholder="JS"></textarea>
-                            </div>
+                            <label style="font-size:0.78rem;font-weight:800;color:#334155;">Contenu de l'article (HTML + CSS + JS dans un seul bloc)</label>
+                            <textarea id="articleFullCode" rows="14" placeholder="<style>...</style>&#10;<div>...</div>&#10;<script>...</script>"></textarea>
 
                             <div class="form-actions">
                                 <button class="btn-blue-solid" id="publishArticleBtn" type="button">Publier l'article</button>
@@ -145,6 +132,6 @@
         </div>
     </div>
 
-    <script type="module" src="/assets/js/admin.js?v=11"></script>
+    <script type="module" src="/assets/js/admin.js?v=12"></script>
 </body>
 </html>
