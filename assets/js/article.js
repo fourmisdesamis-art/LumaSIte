@@ -10,6 +10,22 @@ const params = new URLSearchParams(window.location.search);
 const id = params.get('id');
 const container = document.getElementById('articleCard');
 
+function executeScripts(scope) {
+    const scripts = scope.querySelectorAll('script');
+    scripts.forEach((oldScript) => {
+        const newScript = document.createElement('script');
+        Array.from(oldScript.attributes).forEach((attr) => {
+            newScript.setAttribute(attr.name, attr.value);
+        });
+        if (oldScript.src) {
+            newScript.src = oldScript.src;
+        } else {
+            newScript.textContent = oldScript.textContent;
+        }
+        oldScript.parentNode.replaceChild(newScript, oldScript);
+    });
+}
+
 async function loadArticle() {
     if (!id) {
         container.innerHTML = '<h1>Article introuvable</h1><p>Aucun identifiant fourni.</p>';
@@ -41,15 +57,14 @@ async function loadArticle() {
             <div class="article-date">${a.date || ''}</div>
             <div class="article-views">${a.views || 0} vues</div>
         </div>
-        <div class="article-cover">
-            <img src="${a.image || '/assets/img/GalactiqueUpdateMJ.png'}" alt="${a.title || ''}">
-        </div>
         <div class="article-content">
             ${a.content || `<p>${a.excerpt || ''}</p>`}
         </div>
     `;
 
-    // Incrémente les vues
+    const contentBox = container.querySelector('.article-content');
+    if (contentBox) executeScripts(contentBox);
+
     try {
         await updateDoc(doc(db, 'articles', id), { views: increment(1) });
     } catch {}
