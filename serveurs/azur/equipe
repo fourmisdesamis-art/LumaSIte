@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Équipe Azur — Lumalia</title>
+    <link rel="icon" type="image/png" href="/assets/img/logoluma.png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/serveur-azur.css">
+</head>
+<body>
+    <div class="bg-image"></div>
+    <div class="bg-shapes" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+    </div>
+    <div id="navbar-placeholder"></div>
+
+    <main class="azur-page">
+        <div class="azur-layout">
+            <aside class="azur-side">
+                <div class="side-group">
+                    <span class="side-title">Serveur Azur</span>
+                    <a class="side-link" href="/serveurs/azur/">Présentation</a>
+                    <a class="side-link active" href="/serveurs/azur/equipe/">L’équipe Azur</a>
+                    <a class="side-link" href="/serveurs/azur/demandes/">Demandes</a>
+                </div>
+            </aside>
+
+            <section class="azur-content">
+                <h2 class="azur-welcome">L’équipe Azur</h2>
+                <div class="azur-card" id="teamBox">
+                    <p>Chargement de l’équipe...</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script type="module" src="/assets/js/navbar.js?v=12"></script>
+    <script type="module" src="/assets/js/serveur-azur-equipe.js?v=1"></script>
+</body>
+</html>
