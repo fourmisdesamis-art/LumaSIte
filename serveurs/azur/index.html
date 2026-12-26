@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serveur Azur — Lumalia</title>
+    <link rel="icon" type="image/png" href="/assets/img/logoluma.png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/serveur-azur.css">
+</head>
+<body>
+
+    <div class="bg-image"></div>
+    <div class="bg-shapes" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+    </div>
+
+    <div id="navbar-placeholder"></div>
+
+    <main class="azur-page">
+        <!-- Bannière serveur -->
+        <section class="azur-banner">
+            <div class="azur-banner-overlay"></div>
+            <div class="azur-banner-content">
+                <div class="azur-breadcrumb">
+                    <a href="/">Accueil</a> › <a href="/serveurs/">Serveurs</a> › <span>Azur</span>
+                </div>
+                <div class="azur-title-row">
+                    <div class="azur-logo">
+                        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>Serveur Azur</h1>
+                        <span class="azur-java-badge">JAVA</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barre de raccourcis -->
+        <nav class="azur-quickbar">
+            <a href="/serveurs/azur/" class="quick-item active">
+                <span class="quick-dot"></span> Azur
+            </a>
+            <a href="/serveurs/azur/map/" class="quick-item">
+                Carte interactive ›
+            </a>
+            <a href="/serveurs/azur/wiki/" class="quick-item">
+                Wiki
+            </a>
+            <a href="/serveurs/azur/demandes/" class="quick-item">
+                Demandes
+            </a>
+        </nav>
+
+        <!-- Layout principal -->
+        <div class="azur-layout">
+            <!-- Sidebar -->
+            <aside class="azur-side">
+                <div class="side-group">
+                    <span class="side-title">Serveur Azur</span>
+                    <a class="side-link active" href="/serveurs/azur/">Présentation</a>
+                    <a class="side-link" href="/serveurs/azur/equipe/">L’équipe Azur</a>
+                    <a class="side-link" href="/serveurs/azur/demandes/">Demandes</a>
+                </div>
+
+                <div class="side-group">
+                    <span class="side-title">Monde</span>
+                    <a class="side-link" href="/serveurs/azur/monde/">Vue d’ensemble</a>
+                    <a class="side-link" href="/serveurs/azur/monde/">Pays</a>
+                    <a class="side-link" href="/serveurs/azur/monde/">Guerres</a>
+                    <a class="side-link" href="/serveurs/azur/monde/">Alliances</a>
+                </div>
+
+                <div class="side-group">
+                    <span class="side-title">Économie</span>
+                    <a class="side-link" href="/serveurs/azur/economie/">Hôtel des ventes</a>
+                    <a class="side-link" href="/serveurs/azur/economie/">Entreprises</a>
+                    <a class="side-link" href="/serveurs/azur/economie/">Classements</a>
+                </div>
+
+                <div class="side-group">
+                    <span class="side-title">Savoir</span>
+                    <a class="side-link" href="/serveurs/azur/wiki/">Wiki</a>
+                    <a class="side-link" href="/serveurs/azur/encyclopedie/">Encyclopédie</a>
+                    <a class="side-link" href="/serveurs/azur/notations/">Notations</a>
+                </div>
+            </aside>
+
+            <!-- Contenu -->
+            <section class="azur-content">
+                <h2 class="azur-welcome">Bienvenue sur Lumalia Azur</h2>
+
+                <div class="azur-card">
+                    <h3 id="azurAboutTitle">À propos du serveur</h3>
+                    <p id="azurAboutDesc">Chargement de la présentation...</p>
+                </div>
+
+                <div class="azur-section">
+                    <h3>Nos liens</h3>
+                    <div class="azur-links" id="azurLinks">
+                        <!-- liens générés par JS -->
+                    </div>
+                </div>
+
+                <div class="azur-section">
+                    <h3>Quelques statistiques</h3>
+                    <div class="azur-stats" id="azurStats">
+                        <!-- stats générées par JS -->
+                    </div>
+                </div>
+
+                <div class="azur-section">
+                    <h3>Médias récents</h3>
+                    <div class="azur-media" id="azurMedia">
+                        <p class="azur-empty">Aucun média pour le moment.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script type="module" src="/assets/js/navbar.js?v=12"></script>
+    <script type="module" src="/assets/js/serveur-azur.js?v=1"></script>
+</body>
+</html>
