@@ -14,7 +14,7 @@ function renderServers() {
     if (!grid) return;
 
     grid.innerHTML = SERVERS.map((s) => `
-        <div class="server-card">
+        <a class="server-card" href="/serveurs/${s.id}/" style="text-decoration:none;color:inherit;display:block;">
             <div class="server-banner">
                 <span class="server-edition">${s.edition}</span>
                 <div class="server-banner-content">
@@ -24,7 +24,7 @@ function renderServers() {
             </div>
             <div class="server-card-body">
                 <div class="server-top-row">
-                    <a href="/serveurs/azur/" class="server-name">${s.name}</a>
+                    <span class="server-name">${s.name}</span>
                     <span class="server-chevron">›</span>
                 </div>
                 <div class="server-info-row">
@@ -37,7 +37,7 @@ function renderServers() {
                     </span>
                 </div>
             </div>
-        </div>
+        </a>
     `).join('');
 }
 
