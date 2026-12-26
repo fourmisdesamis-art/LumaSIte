@@ -54,8 +54,7 @@ function render() {
             .map(
                 (a) => `
             <a class="news-card" href="/actualites/article/?id=${encodeURIComponent(a.id)}">
-                <div class="news-thumb">
-                    <img src="${a.image || '/assets/img/GalactiqueUpdateMJ.png'}" alt="${a.title}">
+                <div class="news-thumb" style="background-image:url('${a.image || '/assets/img/GalactiqueUpdateMJ.png'}');background-size:cover;background-position:center;">
                     <div class="thumb-top">
                         <span class="thumb-cat">${a.category || ''}</span>
                         <span class="thumb-time">${a.readTime || '3 min'}</span>
