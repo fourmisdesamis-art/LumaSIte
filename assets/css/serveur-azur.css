@@ -1,0 +1,324 @@
+.azur-page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 110px 24px 90px;
+}
+
+/* Bannière */
+.azur-banner {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #38bdf8 100%);
+    min-height: 210px;
+    display: flex;
+    align-items: flex-end;
+    padding: 28px 30px;
+    color: #fff;
+    margin-bottom: 18px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.22);
+}
+
+.azur-banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 15% 20%, rgba(255,255,255,0.25), transparent 60%);
+}
+
+.azur-banner-content {
+    position: relative;
+    z-index: 1;
+}
+
+.azur-breadcrumb {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #bfdbfe;
+    margin-bottom: 18px;
+}
+
+.azur-breadcrumb a {
+    color: #e0f2fe;
+    text-decoration: none;
+}
+
+.azur-title-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.azur-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+.azur-title-row h1 {
+    font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+}
+
+.azur-java-badge {
+    display: inline-block;
+    margin-top: 4px;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+/* Barre de raccourcis */
+.azur-quickbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+}
+
+.quick-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #dbe3f0;
+    border-radius: 14px;
+    padding: 11px 18px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #334155;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.05);
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.quick-item:hover {
+    border-color: #93c5fd;
+    transform: translateY(-1px);
+}
+
+.quick-item.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+.quick-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Layout */
+.azur-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+/* Sidebar */
+.azur-side {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 18px 14px;
+    box-shadow: 0 10px 28px rgba(37, 99, 235, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.side-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.side-title {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: #94a3b8;
+    padding: 0 10px 4px;
+}
+
+.side-link {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #475569;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+
+.side-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.side-link.active {
+    background: #e0edff;
+    color: #1d4ed8;
+    font-weight: 700;
+}
+
+/* Contenu */
+.azur-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.azur-welcome {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.6px;
+}
+
+.azur-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 24px 26px;
+    box-shadow: 0 10px 28px rgba(37, 99, 235, 0.05);
+}
+
+.azur-card h3 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 10px;
+}
+
+.azur-card p {
+    font-size: 0.94rem;
+    color: #334155;
+    line-height: 1.75;
+    white-space: pre-line;
+}
+
+.azur-section h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 12px;
+}
+
+/* Liens */
+.azur-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.azur-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    transition: background 0.2s, transform 0.2s;
+}
+
+.azur-link-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+/* Stats */
+.azur-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.azur-stat-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.04);
+}
+
+.azur-stat-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.azur-stat-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+/* Médias */
+.azur-media {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.azur-media-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.04);
+}
+
+.azur-media-card iframe,
+.azur-media-card img {
+    width: 100%;
+    height: 210px;
+    border: none;
+    display: block;
+    object-fit: cover;
+}
+
+.azur-empty {
+    font-size: 0.86rem;
+    color: #64748b;
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 960px) {
+    .azur-layout {
+        grid-template-columns: 1fr;
+    }
+    .azur-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .azur-media {
+        grid-template-columns: 1fr;
+    }
+}
