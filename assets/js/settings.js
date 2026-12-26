@@ -10,6 +10,7 @@ import {
     deleteUser
 } from '/assets/js/firebase-config.js';
 import { createSkinViewer3D, extractHeadFromSkin } from '/assets/js/skin-utils.js';
+import { logAction } from '/assets/js/logger.js';
 
 let currentUser = null;
 let profileDocId = null;
@@ -99,6 +100,7 @@ onAuthStateChanged(auth, async (user) => {
                 const msg = document.getElementById('profileSaveMsg');
                 try {
                     await saveProfileData({ description: desc });
+                    await logAction('profile.description', `Description mise à jour (${desc.length} car.)`);
                     msg.textContent = 'Description enregistrée.';
                     msg.style.color = '#16a34a';
                 } catch (err) {
@@ -116,6 +118,7 @@ onAuthStateChanged(auth, async (user) => {
                 const msg = document.getElementById('privacySaveMsg');
                 try {
                     await saveProfileData({ private: isPrivate });
+                    await logAction('profile.privacy', isPrivate ? 'Profil rendu privé' : 'Profil rendu public');
                     msg.textContent = 'Confidentialité enregistrée.';
                     msg.style.color = '#16a34a';
                 } catch (err) {
@@ -162,7 +165,6 @@ onAuthStateChanged(auth, async (user) => {
                 skinsGrid.appendChild(card);
             }
 
-            // Vrais visionneuses 3D
             skinsGrid.querySelectorAll('.skin-viewer-3d').forEach((viewer) => {
                 createSkinViewer3D(viewer, viewer.dataset.url);
             });
@@ -179,6 +181,7 @@ onAuthStateChanged(auth, async (user) => {
                     currentActiveSkin = btn.dataset.url;
                     try {
                         await saveProfileData({ activeSkin: currentActiveSkin });
+                        await logAction('skin.select', `Skin actif sélectionné : ${currentActiveSkin}`);
                         renderSkins();
                     } catch (err) {
                         console.error(err);
@@ -199,6 +202,7 @@ onAuthStateChanged(auth, async (user) => {
                             skins: currentSkins,
                             activeSkin: currentActiveSkin
                         });
+                        await logAction('skin.delete', `Skin supprimé : ${removed?.url || 'inconnu'}`);
                         renderSkins();
                     } catch (err) {
                         console.error(err);
@@ -232,6 +236,7 @@ onAuthStateChanged(auth, async (user) => {
                     skins: currentSkins,
                     activeSkin: currentActiveSkin
                 });
+                await logAction('skin.upload', `Nouveau skin importé (slot ${pendingSlot + 1})`);
 
                 renderSkins();
                 skinSaveMsg.textContent = 'Skin importé.';
@@ -329,6 +334,7 @@ onAuthStateChanged(auth, async (user) => {
                 isDisabled = !isDisabled;
                 try {
                     await saveProfileData({ disabled: isDisabled });
+                    await logAction('account.toggle', isDisabled ? 'Compte désactivé' : 'Compte réactivé');
                     disableMsg.textContent = isDisabled ? 'Compte désactivé.' : 'Compte réactivé.';
                     disableMsg.style.color = isDisabled ? '#dc2626' : '#16a34a';
                     disableBtn.textContent = isDisabled ? 'Réactiver mon compte' : 'Désactiver mon compte';
@@ -352,6 +358,7 @@ onAuthStateChanged(auth, async (user) => {
                 const deleteAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
                 try {
                     await saveProfileData({ deletionScheduledAt: deleteAt });
+                    await logAction('account.schedule_delete', `Suppression programmée le ${new Date(deleteAt).toLocaleDateString('fr-FR')}`);
                     scheduleMsg.textContent = `Suppression programmée le ${new Date(deleteAt).toLocaleDateString('fr-FR')}.`;
                     scheduleMsg.style.color = '#dc2626';
                     scheduleDeleteBtn.style.display = 'none';
@@ -368,6 +375,7 @@ onAuthStateChanged(auth, async (user) => {
             cancelDeleteBtn.addEventListener('click', async () => {
                 try {
                     await saveProfileData({ deletionScheduledAt: null });
+                    await logAction('account.cancel_delete', 'Suppression de compte annulée');
                     scheduleMsg.textContent = 'Suppression annulée.';
                     scheduleMsg.style.color = '#16a34a';
                     cancelDeleteBtn.style.display = 'none';
@@ -385,6 +393,7 @@ onAuthStateChanged(auth, async (user) => {
                 const confirmed = confirm('Supprimer définitivement ton compte ? Cette action est irréversible.');
                 if (!confirmed) return;
                 try {
+                    await logAction('account.delete_now', 'Suppression immédiate du compte');
                     await deleteDoc(doc(db, 'profiles', profileDocId));
                     await deleteUser(currentUser);
                     window.location.href = '/';
