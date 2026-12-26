@@ -11,6 +11,7 @@ import {
     updateDoc,
     arrayUnion
 } from '/assets/js/firebase-config.js';
+import { logAction } from '/assets/js/logger.js';
 
 const authCard = document.getElementById('authCard');
 const switchButtons = document.querySelectorAll('.switch-btn');
@@ -55,12 +56,13 @@ if (loginForm) {
             const pseudo = user.displayName || user.email.split('@')[0];
             const pseudoId = pseudo.toLowerCase();
 
-            // S'assure que le document existe à la connexion
             await setDoc(doc(db, 'profiles', pseudoId), {
                 pseudo: pseudo,
                 email: user.email,
                 lastLoginAt: new Date().toISOString()
             }, { merge: true });
+
+            await logAction('login', 'Connexion au site');
 
             showMessage('loginForm', 'Connexion réussie ! Redirection...', false);
             setTimeout(() => {
