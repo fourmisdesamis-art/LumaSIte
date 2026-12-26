@@ -34,7 +34,7 @@ const deniedEl = document.getElementById('accessDenied');
 const appEl = document.getElementById('adminApp');
 const path = window.location.pathname;
 
-const IMGBB_API_KEY = "TON_API_KEY_IMGBB";
+const IMGBB_API_KEY = "24caa6941630a33005bf7375722ad310";
 
 document.getElementById('backBtn')?.addEventListener('click', () => window.history.back());
 
