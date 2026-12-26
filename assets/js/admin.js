@@ -13,6 +13,7 @@ import {
 
 import { arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { extractHeadFromSkin } from '/assets/js/skin-utils.js';
+import { logAction } from '/assets/js/logger.js';
 import {
     initAdminStore,
     adminCache,
@@ -25,6 +26,7 @@ import {
     canManageGrade,
     canCreateGrade,
     canReorderGrades,
+    canViewLogs,
     normalize
 } from '/assets/js/admin-store.js';
 
@@ -67,6 +69,8 @@ function filterSidebar() {
             allowed = isHighAdmin() || hasPermission('create article') || hasPermission('manage articles');
         } else if (href.includes('/admin/reserve')) {
             allowed = isHighAdmin() || hasPermission('manage grades');
+        } else if (href.includes('/admin/logs')) {
+            allowed = canViewLogs();
         }
         link.style.display = allowed ? 'flex' : 'none';
     });
@@ -132,6 +136,8 @@ onAuthStateChanged(auth, async (user) => {
         initMemberSearch();
     } else if (path.includes('/admin/articles')) {
         await initArticlesPage();
+    } else if (path.includes('/admin/logs')) {
+        await initLogsPage();
     }
 });
 
@@ -164,6 +170,11 @@ function initReserved() {
             adminCache.config.viewAdminPanel = current;
             if (current) adminCache.permissions.add('view admin panel');
             else adminCache.permissions.delete('view admin panel');
+
+            await logAction(
+                'admin.reserved.toggle',
+                current ? 'Permission view admin panel activée pour tous' : 'Permission view admin panel désactivée pour tous'
+            );
 
             updateUI();
             if (msg) {
@@ -234,6 +245,7 @@ async function moveGrade(id, direction) {
         await updateDoc(doc(db, 'grades', next.id), { order: ordA });
     }
 
+    await logAction('grade.reorder', `Grade ${current.name} déplacé (${direction})`);
     await loadGrades();
 }
 
@@ -338,6 +350,7 @@ async function loadGrades() {
             if (!canManageGrade(g)) return;
 
             await deleteDoc(doc(db, 'grades', btn.dataset.id));
+            await logAction('grade.delete', `Grade supprimé : ${g.name} (${g.category || 'Staff'})`);
             await loadGrades();
         });
     });
@@ -358,7 +371,6 @@ function initCreateGrade() {
     const serverInput = document.getElementById('gradeServerInput');
     if (!btn) return;
 
-    // Restreint les catégories/serveurs selon les permissions
     if (!isHighAdmin()) {
         if (categoryInput) {
             Array.from(categoryInput.options).forEach((opt) => {
@@ -450,6 +462,10 @@ function initCreateGrade() {
             }
 
             await setDoc(doc(db, 'grades', id), dataToSave, { merge: true });
+            await logAction(
+                editId ? 'grade.update' : 'grade.create',
+                `${editId ? 'Grade modifié' : 'Grade créé'} : ${name} (${category}${server ? ' · ' + server : ''})`
+            );
 
             msg.textContent = editId ? 'Grade modifié.' : 'Grade créé.';
             msg.style.color = '#16a34a';
@@ -507,9 +523,7 @@ async function loadMembers(filter = '') {
             avatarHtml = `<img src="${headUrl}" alt="${m.pseudo}">`;
         }
 
-        // Grades attribuables strictement inférieurs
         const assignable = allGrades.filter((g) => canAssignGrade(g));
-        // Grades retirables : seulement ceux qu'on peut gérer
         const removable = (m.grades || []).filter((gName) => {
             const target = allGrades.find((g) => normalize(g.name) === normalize(gName));
             if (!target) return false;
@@ -561,6 +575,7 @@ async function loadMembers(filter = '') {
                     await updateDoc(doc(db, 'profiles', btn.dataset.member), {
                         grades: arrayRemove(btn.dataset.grade)
                     });
+                    await logAction('member.grade.remove', `Grade ${btn.dataset.grade} retiré à ${btn.dataset.member}`);
                     await loadMembers(filter);
                 } catch (err) {
                     console.error(err);
@@ -585,6 +600,7 @@ async function loadMembers(filter = '') {
                     await updateDoc(doc(db, 'profiles', m.id), {
                         grades: arrayUnion(item.dataset.grade)
                     });
+                    await logAction('member.grade.add', `Grade ${item.dataset.grade} ajouté à ${m.pseudo}`);
                     menu.classList.remove('open');
                     await loadMembers(filter);
                 } catch (err) {
@@ -649,6 +665,11 @@ async function initArticlesPage() {
                 createdAt: new Date().toISOString()
             }, { merge: true });
 
+            await logAction(
+                editId ? 'article.update' : 'article.create',
+                `${editId ? 'Article modifié' : 'Article publié'} : ${title}`
+            );
+
             msg.textContent = editId ? 'Article modifié !' : 'Article publié !';
             msg.style.color = '#16a34a';
 
@@ -665,54 +686,4 @@ async function initArticlesPage() {
     });
 }
 
-async function loadArticlesList() {
-    const listEl = document.getElementById('articlesList');
-    if (!listEl) return;
-
-    const snap = await getDocs(collection(db, 'articles'));
-    if (snap.empty) {
-        listEl.innerHTML = '<p class="admin-empty">Aucun article publié.</p>';
-        return;
-    }
-
-    listEl.innerHTML = '';
-    snap.forEach((d) => {
-        const a = d.data();
-        const row = document.createElement('div');
-        row.className = 'grade-row';
-        row.innerHTML = `
-            <div class="grade-meta">
-                <strong>${a.title || d.id}</strong>
-                <span class="grade-sub">${a.category || ''} · ${a.date || ''} · par ${a.author || ''}</span>
-            </div>
-            <div class="grade-actions">
-                <a class="grade-edit" href="/actualites/article/?id=${encodeURIComponent(a.id || d.id)}" target="_blank">Voir</a>
-                <button class="grade-edit" data-edit="${d.id}" type="button">Modifier</button>
-                <button class="grade-delete" data-del="${d.id}" type="button">Supprimer</button>
-            </div>
-        `;
-        listEl.appendChild(row);
-    });
-
-    listEl.querySelectorAll('[data-edit]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            const snapDoc = await getDoc(doc(db, 'articles', btn.dataset.edit));
-            if (!snapDoc.exists()) return;
-            const a = snapDoc.data();
-
-            document.getElementById('editArticleId').value = btn.dataset.edit;
-            document.getElementById('articleTitle').value = a.title || '';
-            document.getElementById('articleCategory').value = a.category || 'Mise à jour';
-            document.getElementById('articleExcerpt').value = a.excerpt || '';
-            document.getElementById('articleFullCode').value = a.content || '';
-        });
-    });
-
-    listEl.querySelectorAll('[data-del]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            if (!confirm('Supprimer cet article ?')) return;
-            await deleteDoc(doc(db, 'articles', btn.dataset.del));
-            await loadArticlesList();
-        });
-    });
-}
+async function
