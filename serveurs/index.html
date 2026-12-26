@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Serveurs — Lumalia</title>
+    <title>Nos serveurs — Lumalia</title>
     <link rel="icon" type="image/png" href="/assets/img/logoluma.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,46 +22,53 @@
     <div id="navbar-placeholder"></div>
 
     <main class="servers-page">
-        <header class="servers-hero">
-            <span class="servers-badge">1 univers thématique</span>
-            <h1>Trouve ton <span class="servers-gradient">terrain de jeu</span></h1>
-            <p>
-                Chaque serveur a son univers : pays à conquérir, économie à dominer, guerres à mener.<br>
-                Choisis le tien et écris ton histoire.
-            </p>
 
-            <div class="servers-hero-stats">
-                <div class="hero-pill">
-                    <span class="online-dot"></span>
-                    <strong id="heroPlayers">0</strong> joueurs en ligne
-                </div>
-                <div class="hero-pill">
-                    <strong>1</strong> / 1 serveurs actifs
+        <section class="servers-intro">
+            <div class="servers-intro-left">
+                <span class="servers-kicker">LUMALIA · RÉSEAU DE JEU</span>
+                <h1>Choisis ton <span class="servers-accent">monde</span></h1>
+                <p>
+                    Chaque serveur Lumalia possède son propre univers, sa communauté et ses règles.
+                    Explore les territoires, bâtis ton influence et écris ton récit à plusieurs.
+                </p>
+
+                <div class="servers-cta">
+                    <a href="/" class="btn-primary">Retour à l’accueil</a>
+                    <a href="/actualites/" class="btn-outline">Voir les actualités</a>
                 </div>
             </div>
-        </header>
 
-        <section class="servers-edition">
-            <div class="edition-head">
-                <div class="edition-icon">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="3" width="20" height="14" rx="2"/>
-                        <path d="M8 21h8M12 17v4"/>
-                    </svg>
+            <div class="servers-summary">
+                <div class="summary-card">
+                    <span class="summary-label">Serveur principal</span>
+                    <strong>Azur</strong>
+                    <span class="summary-meta">Java Edition</span>
                 </div>
+                <div class="summary-card">
+                    <span class="summary-label">Joueurs inscrits</span>
+                    <strong id="totalPlayers">0</strong>
+                    <span class="summary-meta">Communauté Lumalia</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="servers-list">
+            <div class="servers-list-head">
                 <div>
-                    <h2>Java Edition</h2>
-                    <span>PC / Mac / Linux</span>
+                    <span class="servers-kicker">SERVEURS DISPONIBLES</span>
+                    <h2>Nos univers ouverts</h2>
                 </div>
+                <span class="servers-count">1 serveur actif</span>
             </div>
 
-            <div class="server-grid" id="serverGrid">
+            <div class="server-showcase" id="serverShowcase">
                 <!-- Carte Azur générée par JS -->
             </div>
         </section>
+
     </main>
 
     <script type="module" src="/assets/js/navbar.js?v=12"></script>
-    <script type="module" src="/assets/js/serveurs.js?v=1"></script>
+    <script type="module" src="/assets/js/serveurs.js?v=2"></script>
 </body>
 </html>
