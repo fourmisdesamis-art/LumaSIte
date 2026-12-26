@@ -15,9 +15,9 @@
     <div id="accessDenied" class="admin-403" style="display:none;">
         <div class="admin-403-icon">!</div>
         <span class="admin-403-kicker">403 · ACCÈS REFUSÉ</span>
-        <h1>Vos administrateurs ne vous ont pas accordé la permission « Page admin : dashboard ».</h1>
-        <p>Contactez un administrateur qui détient déjà cette permission pour qu'il vous l'accorde depuis la matrice de permissions du panel.</p>
-        <code>Code technique : admin-page-dashboard</code>
+        <h1>Vos administrateurs ne vous ont pas accordé la permission « create article ».</h1>
+        <p>Contactez un administrateur qui détient déjà cette permission pour qu'il vous l'accorde.</p>
+        <code>Permission requise : create article</code>
         <div class="admin-403-actions">
             <button class="btn-outline" id="backBtn" type="button">← Page précédente</button>
             <a href="/" class="btn-dark-solid">Retour à l'accueil</a>
@@ -117,6 +117,10 @@
                             </select>
                             <textarea id="articleExcerpt" rows="2" placeholder="Résumé court pour la carte..."></textarea>
 
+                            <label style="font-size:0.78rem;font-weight:800;color:#334155;">Image de couverture (URL ou upload)</label>
+                            <input type="text" id="articleImage" placeholder="URL de l'image (ex: https://i.ibb.co/...)" style="height:40px;padding:0 12px;border-radius:10px;border:1px solid #dbe3f0;background:#fbfdff;font-size:0.86rem;color:#0f172a;outline:none;">
+                            <input type="file" id="articleImageFile" accept="image/*" style="font-size:0.8rem;color:#475569;">
+
                             <label style="font-size:0.78rem;font-weight:800;color:#334155;">Contenu de l'article (HTML + CSS + JS dans un seul bloc)</label>
                             <textarea id="articleFullCode" rows="14" placeholder="<style>...</style>&#10;<div>...</div>&#10;<script>...</script>"></textarea>
 
@@ -138,6 +142,6 @@
         </div>
     </div>
 
-    <script type="module" src="/assets/js/admin.js?v=14"></script>
+    <script type="module" src="/assets/js/admin.js?v=16"></script>
 </body>
 </html>
