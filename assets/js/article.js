@@ -40,8 +40,8 @@ async function loadArticle() {
     }
 
     const a = snap.data();
+    const cover = a.image || '/assets/img/GalactiqueUpdateMJ.png';
 
-    // Cherche l'avatar de l'auteur (tête du skin) depuis son profil
     let authorAvatarHtml = (a.author || 'L')[0].toUpperCase();
     try {
         const authorId = (a.authorId || (a.author || '').toLowerCase()).trim().toLowerCase();
@@ -60,6 +60,7 @@ async function loadArticle() {
     }
 
     container.innerHTML = `
+        <div class="article-banner" style="background-image:url('${cover}');"></div>
         <div class="article-tags">
             <span class="tag">Java</span>
             <span class="tag">${a.category || 'Update'}</span>
@@ -80,6 +81,11 @@ async function loadArticle() {
             ${a.content || `<p>${a.excerpt || ''}</p>`}
         </div>
     `;
+
+    document.body.style.backgroundImage = `linear-gradient(rgba(248,249,255,0.85), rgba(248,249,255,0.92)), url('${cover}')`;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundAttachment = 'fixed';
 
     const contentBox = container.querySelector('.article-content');
     if (contentBox) executeScripts(contentBox);
