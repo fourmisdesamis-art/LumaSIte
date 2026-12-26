@@ -686,4 +686,118 @@ async function initArticlesPage() {
     });
 }
 
-async function
+async function loadArticlesList() {
+    const listEl = document.getElementById('articlesList');
+    if (!listEl) return;
+
+    const snap = await getDocs(collection(db, 'articles'));
+    if (snap.empty) {
+        listEl.innerHTML = '<p class="admin-empty">Aucun article publié.</p>';
+        return;
+    }
+
+    listEl.innerHTML = '';
+    snap.forEach((d) => {
+        const a = d.data();
+        const row = document.createElement('div');
+        row.className = 'grade-row';
+        row.innerHTML = `
+            <div class="grade-meta">
+                <strong>${a.title || d.id}</strong>
+                <span class="grade-sub">${a.category || ''} · ${a.date || ''} · par ${a.author || ''}</span>
+            </div>
+            <div class="grade-actions">
+                <a class="grade-edit" href="/actualites/article/?id=${encodeURIComponent(a.id || d.id)}" target="_blank">Voir</a>
+                <button class="grade-edit" data-edit="${d.id}" type="button">Modifier</button>
+                <button class="grade-delete" data-del="${d.id}" type="button">Supprimer</button>
+            </div>
+        `;
+        listEl.appendChild(row);
+    });
+
+    listEl.querySelectorAll('[data-edit]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const snapDoc = await getDoc(doc(db, 'articles', btn.dataset.edit));
+            if (!snapDoc.exists()) return;
+            const a = snapDoc.data();
+
+            document.getElementById('editArticleId').value = btn.dataset.edit;
+            document.getElementById('articleTitle').value = a.title || '';
+            document.getElementById('articleCategory').value = a.category || 'Mise à jour';
+            document.getElementById('articleExcerpt').value = a.excerpt || '';
+            document.getElementById('articleFullCode').value = a.content || '';
+        });
+    });
+
+    listEl.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            if (!confirm('Supprimer cet article ?')) return;
+            await deleteDoc(doc(db, 'articles', btn.dataset.del));
+            await logAction('article.delete', `Article supprimé : ${btn.dataset.del}`);
+            await loadArticlesList();
+        });
+    });
+}
+
+// ===== LOGS =====
+async function initLogsPage() {
+    if (!canViewLogs()) return;
+
+    const listEl = document.getElementById('logsList');
+    const filterInput = document.getElementById('logsFilter');
+    const refreshBtn = document.getElementById('logsRefreshBtn');
+
+    let allLogs = [];
+
+    async function loadLogs() {
+        if (!listEl) return;
+        listEl.innerHTML = '<p class="admin-empty">Chargement...</p>';
+
+        const snap = await getDocs(collection(db, 'logs'));
+        allLogs = [];
+        snap.forEach((d) => allLogs.push({ id: d.id, ...d.data() }));
+        allLogs.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        renderLogs();
+    }
+
+    function renderLogs() {
+        if (!listEl) return;
+        const q = (filterInput?.value || '').toLowerCase().trim();
+        const filtered = allLogs.filter((l) => {
+            if (!q) return true;
+            return (
+                (l.pseudo || '').toLowerCase().includes(q) ||
+                (l.action || '').toLowerCase().includes(q) ||
+                (l.details || '').toLowerCase().includes(q)
+            );
+        });
+
+        if (!filtered.length) {
+            listEl.innerHTML = '<p class="admin-empty">Aucun log trouvé.</p>';
+            return;
+        }
+
+        listEl.innerHTML = '';
+        filtered.forEach((l) => {
+            const row = document.createElement('div');
+            row.className = 'log-row';
+            row.innerHTML = `
+                <div class="log-main">
+                    <strong>${l.pseudo || l.profileId || 'Inconnu'}</strong>
+                    <span class="log-action">${l.action || ''}</span>
+                    <span class="log-details">${l.details || ''}</span>
+                </div>
+                <div class="log-meta">
+                    <span class="log-date">${l.createdAt ? new Date(l.createdAt).toLocaleString('fr-FR') : ''}</span>
+                    <span class="log-grades">${(l.grades || []).join(', ')}</span>
+                </div>
+            `;
+            listEl.appendChild(row);
+        });
+    }
+
+    filterInput?.addEventListener('input', renderLogs);
+    refreshBtn?.addEventListener('click', loadLogs);
+
+    await loadLogs();
+}
