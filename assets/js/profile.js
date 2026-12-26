@@ -26,7 +26,14 @@ function initProfilePage() {
         });
     }
 
-    // ===== MODE RECHERCHE (/profile/) =====
+    const normalize = (s) =>
+        String(s || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+
+    // ===== MODE RECHERCHE =====
     if (!pseudoFromQuery && searchView) {
         searchView.style.display = 'block';
         if (profileView) profileView.style.display = 'none';
@@ -102,7 +109,7 @@ function initProfilePage() {
         return;
     }
 
-    // ===== MODE PROFIL (/profile/?user=Anilyse) =====
+    // ===== MODE PROFIL =====
     if (pseudoFromQuery && profileView) {
         profileView.style.display = 'block';
         if (searchView) searchView.style.display = 'none';
@@ -115,6 +122,8 @@ function initProfilePage() {
         const totalPlaytimeEl = document.getElementById('totalPlaytime');
         const azurPlaytimeEl = document.getElementById('azurPlaytime');
         const azurLastSeenEl = document.getElementById('azurLastSeen');
+        const serverGradeEl = document.getElementById('serverGrade');
+        const gradesRowEl = document.getElementById('profileGradesRow');
         const avatarBox = document.querySelector('.steve-avatar');
 
         if (nameEl) nameEl.textContent = pseudoFromQuery;
@@ -186,6 +195,37 @@ function initProfilePage() {
                         bioEl.textContent = 'Aucune description';
                         bioEl.style.fontStyle = 'italic';
                         bioEl.style.color = '#64648c';
+                    }
+                }
+
+                // ===== GRADES DU JOUEUR =====
+                if (gradesRowEl) {
+                    gradesRowEl.innerHTML = '';
+                    const gradesSnap = await getDocs(collection(db, 'grades'));
+                    const allGrades = [];
+                    gradesSnap.forEach((d) => allGrades.push({ id: d.id, ...d.data() }));
+
+                    const userGrades = Array.isArray(data.grades) ? data.grades : (data.grades ? [data.grades] : []);
+                    const userGradeNames = userGrades.map(normalize);
+
+                    const matched = allGrades.filter(
+                        (g) => userGradeNames.includes(normalize(g.name)) || userGradeNames.includes(normalize(g.id))
+                    );
+
+                    matched.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+                    matched.forEach((g) => {
+                        const span = document.createElement('span');
+                        span.className = 'profile-grade-badge';
+                        span.textContent = g.name;
+                        span.style.color = g.color || '#1d4ed8';
+                        span.style.background = `${(g.color || '#1d4ed8')}1a`;
+                        span.style.borderColor = `${(g.color || '#1d4ed8')}55`;
+                        gradesRowEl.appendChild(span);
+                    });
+
+                    if (serverGradeEl) {
+                        serverGradeEl.textContent = matched.length ? matched[0].name : 'Aucun';
                     }
                 }
 
