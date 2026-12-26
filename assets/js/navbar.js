@@ -28,7 +28,25 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
 
             <nav class="nav-links">
                 <a href="/" class="nav-link ${activePage === 'home' ? 'active' : ''}">Accueil</a>
-                <a href="/serveurs/" class="nav-link ${activePage === 'serveurs' ? 'active' : ''}">Serveurs <span class="caret">▾</span></a>
+
+                <div class="nav-servers-wrapper" id="serversWrapper">
+                    <a href="/serveurs/" class="nav-link ${activePage === 'serveurs' ? 'active' : ''}" id="serversTrigger">
+                        Serveurs
+                    </a>
+
+                    <div class="servers-dropdown" id="serversDropdown">
+                        <a href="/serveurs/" class="dropdown-item">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                            Tous les serveurs
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="/serveurs/azur/" class="dropdown-item">
+                            <span class="server-dot"></span>
+                            Azur
+                        </a>
+                    </div>
+                </div>
+
                 <a href="/actualites/" class="nav-link ${activePage === 'actualites' ? 'active' : ''}">Actualités</a>
                 <a href="#" class="nav-link">Communauté</a>
                 <a href="#" class="nav-link">Forum</a>
@@ -95,6 +113,23 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
     if (themeBtn) themeBtn.addEventListener('click', () => {
         document.body.classList.toggle('dark-preview');
     });
+
+    // Menu déroulant Serveurs (au survol)
+    const serversWrapper = document.getElementById('serversWrapper');
+    const serversDropdown = document.getElementById('serversDropdown');
+
+    if (serversWrapper && serversDropdown) {
+        let closeTimeout;
+        serversWrapper.addEventListener('mouseenter', () => {
+            clearTimeout(closeTimeout);
+            serversDropdown.classList.add('open');
+        });
+        serversWrapper.addEventListener('mouseleave', () => {
+            closeTimeout = setTimeout(() => {
+                serversDropdown.classList.remove('open');
+            }, 120);
+        });
+    }
 
     const loginNavBtn = document.getElementById('loginNavBtn');
     const accountWrapper = document.getElementById('accountWrapper');
