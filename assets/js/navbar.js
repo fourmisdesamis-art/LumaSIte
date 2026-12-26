@@ -9,7 +9,14 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
     const path = window.location.pathname;
     const isProfile = path.includes('/profile');
     const isActualites = path.includes('/actualites');
-    const activePage = isProfile ? 'profile' : isActualites ? 'actualites' : 'home';
+    const isServeurs = path.includes('/serveurs');
+    const activePage = isProfile
+        ? 'profile'
+        : isActualites
+        ? 'actualites'
+        : isServeurs
+        ? 'serveurs'
+        : 'home';
 
     placeholder.innerHTML = `
     <header class="navbar">
@@ -21,7 +28,7 @@ import { initAdminStore, hasAnyAdminAccess, adminCache } from '/assets/js/admin-
 
             <nav class="nav-links">
                 <a href="/" class="nav-link ${activePage === 'home' ? 'active' : ''}">Accueil</a>
-                <a href="#" class="nav-link">Serveurs <span class="caret">▾</span></a>
+                <a href="/serveurs/" class="nav-link ${activePage === 'serveurs' ? 'active' : ''}">Serveurs <span class="caret">▾</span></a>
                 <a href="/actualites/" class="nav-link ${activePage === 'actualites' ? 'active' : ''}">Actualités</a>
                 <a href="#" class="nav-link">Communauté</a>
                 <a href="#" class="nav-link">Forum</a>
