@@ -97,7 +97,6 @@
     transform: translateY(-2px);
 }
 
-/* Résumé à droite */
 .servers-summary {
     display: flex;
     flex-direction: column;
@@ -164,63 +163,61 @@
     border-radius: 999px;
 }
 
-.server-showcase {
+/* ===== CARTE VERTICALE (style screen) ===== */
+.server-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 20px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
 }
 
-/* Carte serveur horizontale */
-.server-item {
-    display: grid;
-    grid-template-columns: 280px 1fr;
+.server-card {
     background: #fff;
     border: 1px solid #e2e8f0;
-    border-radius: 22px;
+    border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 14px 36px rgba(37, 99, 235, 0.07);
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    box-shadow: 0 10px 30px rgba(37, 99, 235, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.server-item:hover {
-    transform: translateY(-3px);
+.server-card:hover {
+    transform: translateY(-4px);
     border-color: #93c5fd;
-    box-shadow: 0 20px 44px rgba(37, 99, 235, 0.14);
+    box-shadow: 0 18px 40px rgba(37, 99, 235, 0.14);
 }
 
-.server-visual {
+.server-banner {
     position: relative;
+    height: 175px;
     background: linear-gradient(145deg, #0f172a 0%, #1d4ed8 55%, #38bdf8 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
-    min-height: 200px;
     overflow: hidden;
 }
 
-.server-visual::after {
+.server-banner::after {
     content: "";
     position: absolute;
     inset: 0;
     background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.25), transparent 60%);
 }
 
-.server-visual-content {
+.server-banner-content {
     position: relative;
     z-index: 1;
     text-align: center;
 }
 
-.server-visual-title {
+.server-banner-title {
     font-size: 2rem;
     font-weight: 800;
     letter-spacing: -1px;
     line-height: 1;
 }
 
-.server-visual-sub {
-    font-size: 0.74rem;
+.server-banner-sub {
+    font-size: 0.72rem;
     font-weight: 700;
     opacity: 0.85;
     letter-spacing: 0.5px;
@@ -229,8 +226,8 @@
 
 .server-edition {
     position: absolute;
-    top: 14px;
-    left: 14px;
+    top: 12px;
+    right: 12px;
     background: rgba(255,255,255,0.92);
     color: #1d4ed8;
     font-size: 0.66rem;
@@ -242,131 +239,84 @@
     z-index: 2;
 }
 
-.server-status {
-    position: absolute;
-    bottom: 14px;
-    left: 14px;
+.server-card-body {
+    padding: 18px 18px 18px;
+}
+
+.server-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.server-name {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #1d4ed8;
+    text-decoration: none;
+}
+
+.server-chevron {
+    color: #94a3b8;
+    font-weight: 800;
+}
+
+.server-info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: #475569;
+    font-weight: 600;
+}
+
+.server-info-left {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(15, 23, 42, 0.7);
-    color: #bbf7d0;
+}
+
+.server-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 0.72rem;
     font-weight: 800;
-    padding: 4px 12px;
+    color: #16a34a;
+    background: #dcfce7;
+    padding: 3px 10px;
     border-radius: 999px;
-    z-index: 2;
 }
 
 .server-status-dot {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background: #22c55e;
+    background: #16a34a;
 }
 
-.server-body {
-    padding: 24px 28px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.server-body h3 {
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: #0f172a;
-    margin-bottom: 6px;
-}
-
-.server-desc {
-    font-size: 0.9rem;
+.server-players-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
     color: #475569;
-    line-height: 1.6;
-    margin-bottom: 18px;
-    max-width: 560px;
-}
-
-.server-facts {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-.fact-box {
-    background: #f8fbff;
-    border: 1px solid #dbe3f0;
-    border-radius: 14px;
-    padding: 10px 14px;
-}
-
-.fact-label {
-    display: block;
-    font-size: 0.68rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: #64748b;
-    margin-bottom: 2px;
-}
-
-.fact-value {
-    font-size: 0.9rem;
-    font-weight: 800;
-    color: #0f172a;
-}
-
-.server-join-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.join-ip {
-    background: #eff6ff;
-    border: 1px solid #dbe3f0;
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #1d4ed8;
-}
-
-.join-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 40px;
-    padding: 0 20px;
+    background: #f1f5fb;
+    padding: 3px 10px;
     border-radius: 999px;
-    background: #2563eb;
-    color: #fff;
-    font-size: 0.84rem;
-    font-weight: 700;
-    text-decoration: none;
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
-}
-
-.join-btn:hover {
-    background: #1d4ed8;
 }
 
 @media (max-width: 960px) {
     .servers-intro {
         grid-template-columns: 1fr;
     }
-    .server-item {
-        grid-template-columns: 1fr;
-    }
-    .server-visual {
-        min-height: 150px;
+    .server-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
 @media (max-width: 600px) {
-    .server-facts {
+    .server-grid {
         grid-template-columns: 1fr;
     }
 }
