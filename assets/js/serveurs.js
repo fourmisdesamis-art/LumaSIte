@@ -1,4 +1,4 @@
-import { db, doc, getDoc, collection, getDocs } from '/assets/js/firebase-config.js';
+import { db, collection, getDocs } from '/assets/js/firebase-config.js';
 
 const SERVERS = [
     {
@@ -6,51 +6,68 @@ const SERVERS = [
         name: 'Azur',
         sub: 'Lumalia',
         edition: 'JAVA',
-        description: 'Serveur principal de Lumalia · 1.16.5 Forge',
-        online: true
+        online: true,
+        description:
+            'Le serveur principal de Lumalia : construis ta base, rejoins une équipe et participe aux événements communautaires.',
+        version: '1.16.5 Forge',
+        ip: 'play.lumalia.fr',
+        mode: 'Survie / Factions'
     }
 ];
 
 async function renderServers() {
-    const grid = document.getElementById('serverGrid');
-    if (!grid) return;
+    const showcase = document.getElementById('serverShowcase');
+    const totalPlayersEl = document.getElementById('totalPlayers');
 
-    // Compte total des joueurs depuis les profils
+    if (!showcase) return;
+
     let totalPlayers = 0;
     try {
         const snap = await getDocs(collection(db, 'profiles'));
         totalPlayers = snap.size;
     } catch {}
 
-    const heroPlayers = document.getElementById('heroPlayers');
-    if (heroPlayers) heroPlayers.textContent = totalPlayers;
+    if (totalPlayersEl) totalPlayersEl.textContent = totalPlayers;
 
-    grid.innerHTML = SERVERS.map((s) => `
-        <div class="server-card">
-            <div class="server-banner">
-                <div class="server-banner-overlay"></div>
-                <span class="server-java-badge">${s.edition}</span>
-                <div class="server-banner-logo">
-                    <div class="server-banner-title">${s.name}</div>
-                    <div class="server-banner-sub">${s.sub}</div>
+    showcase.innerHTML = SERVERS.map((s) => `
+        <article class="server-item">
+            <div class="server-visual">
+                <span class="server-edition">${s.edition}</span>
+                <div class="server-visual-content">
+                    <div class="server-visual-title">${s.name}</div>
+                    <div class="server-visual-sub">${s.sub}</div>
+                </div>
+                <span class="server-status">
+                    <span class="server-status-dot"></span>
+                    ${s.online ? 'En ligne' : 'Hors ligne'}
+                </span>
+            </div>
+
+            <div class="server-body">
+                <h3>${s.name} · Serveur ${s.mode}</h3>
+                <p class="server-desc">${s.description}</p>
+
+                <div class="server-facts">
+                    <div class="fact-box">
+                        <span class="fact-label">Version</span>
+                        <span class="fact-value">${s.version}</span>
+                    </div>
+                    <div class="fact-box">
+                        <span class="fact-label">Joueurs inscrits</span>
+                        <span class="fact-value">${totalPlayers}</span>
+                    </div>
+                    <div class="fact-box">
+                        <span class="fact-label">Statut</span>
+                        <span class="fact-value">${s.online ? 'En ligne' : 'Hors ligne'}</span>
+                    </div>
+                </div>
+
+                <div class="server-join-row">
+                    <span class="join-ip">${s.ip}</span>
+                    <a href="/login/" class="join-btn">Rejoindre le serveur</a>
                 </div>
             </div>
-            <div class="server-card-body">
-                <div class="server-top-row">
-                    <a href="/serveurs/azur/" class="server-name">${s.name}</a>
-                    <span class="server-chevron">›</span>
-                </div>
-                <div class="server-info-row">
-                    <span class="server-info-left">
-                        ${totalPlayers} joueurs
-                    </span>
-                    <span class="server-status-pill">
-                        <span class="server-status-dot"></span>
-                        ${s.online ? 'En ligne' : 'Hors ligne'}
-                    </span>
-                </div>
-            </div>
-        </div>
+        </article>
     `).join('');
 }
 
