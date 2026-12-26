@@ -34,7 +34,21 @@ const deniedEl = document.getElementById('accessDenied');
 const appEl = document.getElementById('adminApp');
 const path = window.location.pathname;
 
+const IMGBB_API_KEY = "TON_API_KEY_IMGBB";
+
 document.getElementById('backBtn')?.addEventListener('click', () => window.history.back());
+
+async function uploadToImgBB(file) {
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        method: 'POST',
+        body: formData
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error('Upload ImgBB échoué');
+    return json.data.url;
+}
 
 function showDenied(missingPerm) {
     if (appEl) appEl.style.display = 'none';
@@ -630,6 +644,33 @@ function initMemberSearch() {
 async function initArticlesPage() {
     if (!isHighAdmin() && !hasPermission('create article') && !hasPermission('manage articles')) return;
 
+    const imageFileInput = document.getElementById('articleImageFile');
+    const imageUrlInput = document.getElementById('articleImage');
+
+    imageFileInput?.addEventListener('change', async () => {
+        const file = imageFileInput.files[0];
+        if (!file) return;
+        const msg = document.getElementById('articleMsg');
+        try {
+            if (msg) {
+                msg.textContent = 'Upload de l’image en cours...';
+                msg.style.color = '#64748b';
+            }
+            const url = await uploadToImgBB(file);
+            if (imageUrlInput) imageUrlInput.value = url;
+            if (msg) {
+                msg.textContent = 'Image uploadée !';
+                msg.style.color = '#16a34a';
+            }
+        } catch (err) {
+            console.error(err);
+            if (msg) {
+                msg.textContent = 'Erreur upload image.';
+                msg.style.color = '#dc2626';
+            }
+        }
+    });
+
     await loadArticlesList();
 
     const publishBtn = document.getElementById('publishArticleBtn');
@@ -638,6 +679,7 @@ async function initArticlesPage() {
         const title = document.getElementById('articleTitle').value.trim();
         const category = document.getElementById('articleCategory').value;
         const excerpt = document.getElementById('articleExcerpt').value.trim();
+        const image = document.getElementById('articleImage')?.value.trim() || '/assets/img/GalactiqueUpdateMJ.png';
         const fullCode = document.getElementById('articleFullCode').value.trim();
         const msg = document.getElementById('articleMsg');
 
@@ -654,8 +696,8 @@ async function initArticlesPage() {
                 title,
                 category,
                 excerpt,
+                image,
                 content: fullCode,
-                image: '/assets/img/GalactiqueUpdateMJ.png',
                 author: adminCache.profile.pseudo || 'Lumalia',
                 authorId: adminCache.profileId || '',
                 readTime: '3 min',
@@ -676,6 +718,7 @@ async function initArticlesPage() {
             document.getElementById('editArticleId').value = '';
             document.getElementById('articleTitle').value = '';
             document.getElementById('articleExcerpt').value = '';
+            document.getElementById('articleImage').value = '';
             document.getElementById('articleFullCode').value = '';
             await loadArticlesList();
         } catch (err) {
@@ -725,6 +768,7 @@ async function loadArticlesList() {
             document.getElementById('articleTitle').value = a.title || '';
             document.getElementById('articleCategory').value = a.category || 'Mise à jour';
             document.getElementById('articleExcerpt').value = a.excerpt || '';
+            document.getElementById('articleImage').value = a.image || '';
             document.getElementById('articleFullCode').value = a.content || '';
         });
     });
