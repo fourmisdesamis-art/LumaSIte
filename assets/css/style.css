@@ -491,3 +491,41 @@ body::before {
         padding-top: 120px;
     }
 }
+
+/* ===== MENU DÉROULANT SERVEURS (AU SURVOL) ===== */
+.nav-servers-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.servers-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    min-width: 210px;
+    background: #ffffff;
+    border: 1px solid #e4e4f2;
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 200;
+}
+
+.servers-dropdown.open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.server-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
